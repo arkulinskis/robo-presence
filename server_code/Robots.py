@@ -268,7 +268,8 @@ def sheet_of(r):
         v = None
     v = v if isinstance(v, dict) else {}
     return {"public": bool(v.get("public")) or bool(r["is_demo"]), "story": v.get("story") or "", "cost": v.get("cost"),
-            "currency": v.get("currency") or "", "changes": v.get("changes") or "", "hidden": bool(v.get("hidden"))}
+            "currency": v.get("currency") or "", "changes": v.get("changes") or "", "hidden": bool(v.get("hidden")),
+            "reports": [str(x) for x in v.get("reports") or []]}
 
 
 @anvil.server.callable(require_user=True)

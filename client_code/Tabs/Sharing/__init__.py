@@ -61,7 +61,8 @@ class Sharing(SharingTemplate):
         h = H.get("hours") or {}
         if not self.rules_dirty:
             self.hours_on.checked = bool(h.get("on"))
-            self.days = set(h.get("days") if h.get("days") is not None else range(5))
+            days = h.get("days")
+            self.days = set(days) if isinstance(days, list) else set(range(5))
             self.start_box.text = h.get("start") or "09:00"
             self.end_box.text = h.get("end") or "20:00"
             self.chime_box.checked = H.get("chime", True) is not False

@@ -10,12 +10,16 @@ Written by tools/lifetime_rollout.py from APP_MAKER/money/lifetime/plan.json; ed
 """
 APP_NAME = "Add a Robot"
 FREE = [
-    "The software and 15-minute sessions",
+    "Everything for your own robot: driving, stop, sharing, guide, simulator, code",
+    "One class at a time with two teams, and lesson 1",
+    "The parts list and the fleet page",
 ]
 PAID = [
-    "Unlimited session length",
-    "Saved robots",
+    "Twelve teams per class (24 students in teams of two or three)",
+    "Five classes at a time",
+    "Lessons 2, 3 and 4 with their timings and checks",
+    "The marking sheet, to fill in and print",
 ]
-PRICE = 34
+PRICE = 59
 CAPS = {}
 FREE_CAPS = {}

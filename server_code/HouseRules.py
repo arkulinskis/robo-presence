@@ -58,13 +58,13 @@ def _hhmm(v, default):
 
 
 def clean(raw, old=None):
-    raw = raw if isinstance(raw, dict) else {}
-    old = old if isinstance(old, dict) else {}
-    h = raw.get("hours") if isinstance(raw.get("hours"), dict) else {}
+    raw: dict = raw if isinstance(raw, dict) else {}
+    old: dict = old if isinstance(old, dict) else {}
+    h: dict = raw["hours"] if isinstance(raw.get("hours"), dict) else {}
     days = sorted({int(d) for d in (h.get("days") or []) if isinstance(d, (int, float)) and 0 <= int(d) <= 6})
     try:
-        off = int(raw.get("tz_offset"))
-    except (TypeError, ValueError):
+        off = int(raw["tz_offset"])
+    except (KeyError, TypeError, ValueError):
         off = old.get("tz_offset") or 0
     return {"hours": {"on": bool(h.get("on")), "days": days if days or not h.get("on") else list(range(7)),
                       "start": _hhmm(h.get("start"), "09:00"), "end": _hhmm(h.get("end"), "20:00")},

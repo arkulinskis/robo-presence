@@ -80,7 +80,7 @@ me = call("get_me")
 assert me["name"] == "Ana" and me["is_admin"] is False
 assert ana["last_seen"] is not None
 as_user(bob)
-assert call("get_me")["name"] == "Bob", "a name comes from the email when none is set"
+assert call("get_me")["name"] == "A maker", "a name never comes from the email"
 bad(call("update_profile", " x "))
 assert ok(call("update_profile", "  Bob   Stone "))["me"]["name"] == "Bob Stone"
 
@@ -430,10 +430,172 @@ if "legal_server" in M:
     ok(call("legal_accept", st["version"], "signup"))
     assert ana["legal_source"] == "signup" and call("legal_state")["accepted_version"] == st["version"]
 
+# ---------------------------------------------------------------------------------- New Dawn: stop everywhere, workshop, class, course
+import base64
+import anvil as _anvil
+tea, stu, bo2 = person("teacher@example.com", "Ms Ray"), person("stranger@example.com", "Stranger"), person("viewer@example.com", "Vera")
+as_user(tea)
+b1 = ok(call("create_robot", "Rover One"))["robot"]["id"]
+b2 = ok(call("create_robot", "Rover Two"))["robot"]["id"]
+R1, R2 = M["Robots"].get_robot_row(b1), M["Robots"].get_robot_row(b2)
+code1 = R1["install_code"]
+tok1 = endpoint("/bot/claim", {"code": code1, "info": {}})[1]["token"]
+endpoint("/bot/hello", {"token": tok1, "manifest": None, "info": {"ip": "192.168.1.9", "host": "rover"}})
+ok(call("share_add", b1, "viewer@example.com", "viewer"))
+sess = T.sessions.add_row(robot=R1, user=tea, pilot_name="Ms Ray", role="owner", secret_hash="x", state="answered", created=now, stats={}, is_demo=False)
+poll = lambda **kw: endpoint("/bot/poll", dict({"token": tok1, "sessions": [sess.get_id()], "telemetry": {"distance": 80}}, **kw))[1]
+p0 = poll(moving=True)
+assert p0["hold"] is False and p0["leash_s"] == 0 and p0["ended"] == [] and p0["next_ms"] <= 1000
+live = ok(call("robots_live"))
+assert live["robots"][0]["moving"] and live["robots"][0]["live"] == 1 and live["online"]
+as_user(bo2)
+assert [x["mine"] for x in ok(call("robots_live"))["robots"]] == [False], "a viewer sees the bar too"
+raw = json.dumps(ok(call("get_robot", b1)))
+for secret in ("192.168.1.9", "install", "viewer@example.com", "teacher@example.com"):
+    assert secret not in raw, secret
+assert ok(call("robots_stop"))["stopped"] == 1 and sess["state"] == "ended" and not M["Stops"].held(R1), "a viewer can end the drive, not lock the robot"
+sess["state"] = "answered"
+as_user(stu)
+assert ok(call("robots_live"))["any"] is False and ok(call("robots_stop", [b1]))["stopped"] == 0 and sess["state"] == "answered"
+for fn, a in (("workshop_get", (b1,)), ("workshop_tick", (b1, "p_off", True)), ("calib_save", (b1, 50, 90)), ("log_save", (b1, "2026-12-01", {"minutes": 5})),
+              ("log_send", (b1,)), ("route_save", (b1, "Night", [{"do": "forward", "n": 50}])), ("patrol_open", (b1,)), ("photo_add", (b1, "sheet", "x"))):
+    bad(call(fn, *a), fn)
+assert ok(call("patrol_ok", b1))["go"] is False
+as_user(tea)
+assert ok(call("robots_stop"))["stopped"] == 2
+p1 = poll()   # a robot with OLD code reads only "ended": it drops its pilot
+assert p1["hold"] is True and p1["ended"] == [sess.get_id()] and sess["state"] == "ended"
+closed = call("drive_open", b1)
+assert closed["ok"] is False and closed["held"] and closed["mine"]
+assert ok(call("robots_release"))["released"] == 2 and ok(call("drive_open", b1))["robot"]["name"] == "Rover One"
+
+# workshop
+ws = ok(call("workshop_get", b1))["workshop"]
+assert any(s["id"] == "p_fuse" for s in ws["steps"]) and any("header pin 11" in s["text"] for s in ws["steps"])
+assert call("workshop_tick", b1, "p_off", True)["wired"] == ["p_off"] and call("workshop_tick", b1, "p_fuse", True)["wired"] == ["p_off", "p_fuse"]
+bad(call("workshop_tick", b1, "nope", True))
+bad(call("calib_save", b1, "", 90))
+assert ok(call("calib_save", b1, 40, 180))["workshop"]["calib"] == {"cm_s": 20.0, "deg_s": 90.0}
+for i in range(6):
+    ok(call("log_save", b1, str((now - dt.timedelta(days=i)).date()), {"minutes": 20, "fault": "Wheel loose", "fix": "Tightened"}))
+bad(call("log_send", b1)); bad(call("log_save", b1, "2031-01-01", {"minutes": 3})); bad(call("log_save", b1, "x", {"minutes": 3}))
+day7 = str((now - dt.timedelta(days=7)).date())
+ok(call("log_save", b1, day7, {"minutes": 12})); assert ok(call("log_send", b1))["workshop"]["sent"]
+jpg = b"\xff\xd8\xff\xe0\x00\x04AB" + b"\xff\xe1\x00\x0aExifGPS1" + b"\xff\xda\x00\x02" + b"\x11" * 400 + b"\xff\xd9trailer"
+bad(call("photo_add", b1, "log", base64.b64encode(jpg).decode(), "2020-01-01")); bad(call("photo_add", b1, "sheet", "bm90IGEgcGhvdG8="))
+v = ok(call("photo_add", b1, "log", "data:image/jpeg;base64," + base64.b64encode(jpg).decode(), day7))["workshop"]
+ok(call("photo_add", b1, "sheet", base64.b64encode(jpg).decode()))
+photo = T.robot_photos.search(kind="log")[0]
+assert b"Exif" not in photo["media"].get_bytes() and b"trailer" not in photo["media"].get_bytes()
+PH = anvil.server.ENDPOINTS["/photo"]
+assert PH(id=photo.get_id()).status == 404, "not public before an admin approved it"
+as_user(stu)
+bad(call("photo_view", photo.get_id())); bad(call("photo_delete", photo.get_id()))
+for fn, a in (("workshop_admin", ()), ("photo_decide", (photo.get_id(), True)), ("reference_confirm", (b1, True)), ("build_hide", (b1, True)), ("course_admin", ()), ("course_hide", ("x", True))):
+    assert denied(fn, *a), fn
+as_user(admin)
+wa = ok(call("workshop_admin")); assert len(wa["photos"]) == 2 and wa["sent"][0]["days"] == 7
+ok(call("photo_decide", photo.get_id(), True)); assert PH(id=photo.get_id()).status == 200
+assert ok(call("handbook"))["tested"] is None
+bad(call("reference_confirm", b2, True)); ok(call("reference_confirm", b1, True))
+as_user(None)
+hb = ok(call("handbook")); assert hb["tested"]["days"] == 7 and "teacher@" not in json.dumps(hb) and len(hb["faults"]) >= 8 and len(hb["swaps"]) >= 8
+as_user(admin); ok(call("reference_confirm", b1, False)); assert ok(call("handbook"))["tested"] is None
+
+# gallery extras
+as_user(tea)
+bad(call("sheet_save", b1, True, "Mine", {"cost": "lots"}))
+ok(call("sheet_save", b1, True, "Mine", {"cost": 140, "currency": "CAD", "changes": "Bigger wheels"}))
+ok(call("sheet_save", b1, True, "Mine again")); assert M["Robots"].sheet_of(R1)["cost"] == 140, "an older page keeps the extras"
+as_user(None)
+bg = ok(call("build_get", b1))["build"]
+assert bg["cost"] == "CAD 140" and bg["photos"] == [] and bg["changes"] == "Bigger wheels" and "192.168" not in json.dumps(bg)
+ok(call("build_report", b1, "a face")); 
+as_user(admin); assert ok(call("workshop_admin"))["reported"][0]["why"] == ["a face"]
+ok(call("build_hide", b1, True)); as_user(None); bad(call("build_get", b1)); as_user(admin); ok(call("build_hide", b1, False)); as_user(None); ok(call("build_get", b1))
+
+# patrol: a pause beats everything, also for the owner
+as_user(tea)
+rt = ok(call("route_save", b1, "Night round", [{"do": "forward", "n": 9999}, {"do": "snapshot"}, {"do": "fly", "n": 3}]))
+assert rt["workshop"]["routes"][0]["steps"] == [{"do": "forward", "n": 300}, {"do": "snapshot", "n": 0}]
+assert ok(call("patrol_open", b1))["ready"] is False, "the sonar doesn't stop it yet"
+cfg = dict(R1["config"]); [q.update(stop_at=25) for q in cfg["parts"] if q["type"] == "distance"]
+ok(call("save_config", b1, cfg)); poll(sessions=[]); assert ok(call("patrol_open", b1))["ready"] is True
+ok(call("rules_pause", b1, 30)); assert ok(call("patrol_ok", b1))["go"] is False and ok(call("patrol_open", b1))["ready"] is False
+ok(call("rules_pause", b1, 0)); assert ok(call("patrol_ok", b1))["go"] is True
+
+# programs
+pr = ok(call("program_save", "Square", "forward(50)\n")); pid, stamp = pr["id"], pr["updated"]; __import__("time").sleep(.05)
+ok(call("program_save", "Square", "forward(60)\n", pid, stamp)); assert call("program_save", "Square", "forward(70)\n", pid, stamp).get("stale") is True
+as_user(stu); assert ok(call("programs_list"))["programs"] == []
+ok(call("program_delete", pid)); assert len(T.programs.search()) == 1, "nobody deletes another person's program"
+ok(call("program_save", "Mine", "stop()", pid)); assert T.programs.search(user=tea)[0]["code"] == "forward(60)\n"
+
+# class: free while payments are off; teams have no account
+as_user(tea)
+k = ok(call("class_create", "Robotics 7B"))["klass"]; kid, kcode = k["id"], k["code"]
+as_user(stu)
+other = ok(call("class_create", "Other class"))["klass"]
+for fn, a in (("class_get", (kid,)), ("class_stop", (kid, True)), ("class_end", (kid,)), ("class_delete", (kid,)), ("class_lesson", (kid, 2))):
+    bad(call(fn, *a), fn)
+as_user(None)
+bad(call("team_join", "ZZZZZZ", "Bolts")); bad(call("team_join", kcode, "a@b.com")); bad(call("team_join", kcode, "f u c k")); bad(call("team_join", kcode, "x"))
+j = ok(call("team_join", kcode, "Bolts")); tk = j["token"]; bad(call("team_join", kcode, "bolts"))
+j2 = ok(call("team_join", other["code"], "Foxes")); tk2 = j2["token"]
+rawt = json.dumps(j); assert "teacher@" not in rawt and "plan" not in j["view"]["lesson"] and j["view"]["robot"] is None
+bad(call("team_drive", tk)); assert ok(call("team_task", tk, "drive", True))["view"]["progress"] == {"1": ["drive"]}
+bad(call("team_task", tk, "nope", True)); ok(call("team_program", tk, "forward(10)")); assert call("team_get", "x" * 20)["gone"]
+as_user(tea)
+kv = ok(call("class_get", kid))["klass"]; tid = kv["teams"][0]["id"]; assert kv["teams"][0]["here"] and kv["teams"][0]["program"] == "forward(10)" and len(kv["teams"]) == 1
+bad(call("team_assign", other["id"], tid, b1)); bad(call("team_assign", kid, ok(call("class_get", kid))["klass"]["id"], b1))
+ok(call("team_assign", kid, tid, b1)); assert poll(sessions=[])["leash_s"] == 12
+as_user(stu); bad(call("team_assign", other["id"], T.class_teams.search(name="Foxes")[0].get_id(), b1), "a teacher can't hand out another teacher's robot")
+as_user(None)
+gp = ok(call("team_drive", tk))["pass_token"]; assert ok(call("drive_open", None, gp))["role"] == "pilot"
+bad(call("team_drive", tk2)); assert b1 not in json.dumps(ok(call("team_get", tk)))
+gp2 = ok(call("team_drive", tk))["pass_token"]; bad(call("drive_open", None, gp), "the old pass stops working")
+as_user(tea); ok(call("class_stop", kid, True)); as_user(None)
+assert ok(call("team_get", tk))["view"]["stop"] is True; bad(call("team_drive", tk)); assert call("drive_open", None, gp2)["held"]
+assert ok(call("team_get", tk2))["view"]["stop"] is False, "another class isn't touched"
+as_user(tea); ok(call("class_stop", kid, False)); ok(call("class_lesson", kid, 3))
+assert ok(call("team_mark", kid, tid, {"plan": 3, "code": 9, "note": "Good"}))["klass"]["teams"][0]["marks"] == {"plan": 3, "note": "Good"}
+ok(call("class_end", kid)); as_user(None); assert call("team_get", tk)["gone"] and call("drive_open", None, gp2)["ok"] is False
+bad(call("team_join", kcode, "Late")); as_user(tea); assert poll(sessions=[])["leash_s"] == 0
+ok(call("delete_robot", b2)); ok(call("class_delete", kid)); assert not T.class_teams.search(name="Bolts")
+
+# payments on: two teams and lesson 1 stay free, the rest needs the pack
+LT = M["Lifetime"]; was = LT.unlocked; LT.unlocked = lambda user=None, s=None, was_free=False: False
+as_user(tea); kid = ok(call("class_create", "Free class"))["klass"]["id"]; kc = ok(call("class_get", kid))["klass"]["code"]
+assert call("class_create", "Second")["need_pack"] and call("class_lesson", kid, 2)["need_pack"]
+ll = ok(call("lessons_list"))["lessons"]; assert ll[0]["full"] and not ll[1]["full"] and "plan" not in ll[1]
+as_user(None); ok(call("team_join", kc, "One")); ok(call("team_join", kc, "Two")); bad(call("team_join", kc, "Three"))
+as_user(tea); ok(call("class_stop", kid, True)); ok(call("class_stop", kid, False))
+LT.unlocked = was; ok(call("class_delete", kid))
+
+# weekly course: the server drives the run again
+CO = M["Course"]
+for w in ("2026-W50", "2026-W51", "2026-W52", "2026-W53", "2027-W01"):
+    mz = CO.maze(w); assert mz == CO.maze(w) and len(mz["walls"]) > 8
+as_user(None)
+cg = ok(call("course_get")); assert cg["maze"] == CO.maze(cg["week"]) and len(cg["old"]) == 3
+tick = ok(call("course_start"))["ticket"]
+bad(call("course_finish", "nope", "Bolts", [[10, 0, 20]], "hand", "w" * 20)); bad(call("course_finish", tick, "Bolts", [[10, 0, 20]], "hand", "w" * 20))
+bad(call("course_finish", tick, "Bolts", [[10, 0, 99]], "hand", "w" * 20)); bad(call("course_finish", tick, "Bolts", "cheat", "hand", "w" * 20))
+real = CO.drive; CO.drive = lambda m, log: (21500, 1, 600)
+bad(call("course_finish", tick, "Bolts", [[600, 0, 20]], "hand", "w" * 20), "sooner than it lasted")
+def aged(sec):
+    tk = ok(call("course_start"))["ticket"]; d = dict(anvil.server.session.get("course_tickets")); d[tk] = (now - dt.timedelta(seconds=sec)).isoformat(); anvil.server.session["course_tickets"] = d; return tk
+r1 = ok(call("course_finish", aged(60), "Bolts", [[600, 0, 20]], "hand", "w" * 20)); assert r1["best"] and r1["board"][0]["me"]
+bad(call("course_finish", aged(60), "BOLTS", [[600, 0, 20]], "hand", "z" * 20), "the name is taken")
+CO.drive = lambda m, log: (30000, 0, 600); assert ok(call("course_finish", aged(60), "Bolts", [[600, 0, 20]], "code", "w" * 20))["best"] is False
+CO.drive = real; assert "who" not in json.dumps(ok(call("course_get"))["board"])
+as_user(admin); ok(call("course_hide", ok(call("course_admin"))["runs"][0]["id"], True)); as_user(None); assert ok(call("course_get"))["board"] == []
+
 # ---------------------------------------------------------------------------------- every callable is covered by a permission check
 # A callable that changes data without require_user / a C.require_* check is a security hole. List the public ones here.
 PUBLIC = {"log_client_error", "session_ping", "get_me", "submit_feedback", "legal_state", "legal_accept", "pass_info", "drive_open", "drive_offer", "drive_poll",
-          "drive_end", "lifetime_status", "lifetime_confirm",}  # the drive_* ones check a guest pass or the signed-in user themselves
+          "drive_end", "lifetime_status", "lifetime_confirm", "net_check_info", "net_ping", "builds_list", "build_get", "build_report", "handbook",
+          "lessons_list", "join_info", "team_join", "team_get", "team_task", "team_program", "team_drive", "course_get", "course_start", "course_finish"}  # the drive_* ones check a guest pass or the signed-in user themselves
 for name, (f, need) in sorted(anvil.server.CALLABLES.items()):
     if name in PUBLIC:
         continue
