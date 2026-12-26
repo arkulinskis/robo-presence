@@ -9,7 +9,7 @@
    Resolves to {ok, log}. Keep log lines ASCII (the Windows console). */
 (async function () {
   /*AXE*/
-  const PUBLIC = ['#landing', '#guide', '#auth', '#auth/signup'];  // the app's public pages (#drive is the full-screen cockpit)
+  const PUBLIC = ['#landing', '#guide', '#auth', '#auth/signup', '#code', '#course', '#course/plan', '#reference', '#faults', '#swaps', '#class', '#lesson/1', '#builds', '#join'];  // the app's public pages (#drive is the full-screen cockpit)
   const MEMBER = ['#garage', '#profile'];                // robot pages need an id: smoke.js opens them
   const log = [], bad = [];
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -101,7 +101,13 @@
     const box = $('.au-card input[type=checkbox]'); if (box && !box.checked) box.click();
     $$('.anvil-role-btn-block button').find((b) => /Create account/.test(b.textContent)).click();
     await until(() => location.hash === '#garage' && window.UI_READY, 'signed in', 30000);
-    for (const h of MEMBER) await scan(h);
+    const api = window.UI.api, r = (await api('create_robot', 'Axe', 'pi', 'orange')).robot, id = encodeURIComponent(r.id);
+    await api('route_save', r.id, 'Round', [{ do: 'forward', n: 60 }, { do: 'snapshot' }], null);
+    await api('log_save', r.id, '2026-12-20', { minutes: 25, fault: 'It pulled left.', fix: 'Trim.', note: '' });
+    await api('sheet_save', r.id, true, 'A test robot.', { cost: 160, currency: 'CAD', changes: 'Nothing.' });
+    const k = (await api('class_create', 'Axe class')).klass, t = await api('team_join', k.code, 'Green Bolts');
+    window.UI.store.set('rp_team', t.token);
+    for (const h of MEMBER.concat(['#robot/' + id, '#robot/' + id + '/workshop', '#code/' + id, '#patrol/' + id, '#class/' + encodeURIComponent(k.id), '#team', '#build/' + id])) await scan(h);
     log.push(bad.length ? 'PROBLEMS: ' + bad.join(' | ') : 'PASSED');
     return { ok: !bad.length, log: log };
   } catch (e) {

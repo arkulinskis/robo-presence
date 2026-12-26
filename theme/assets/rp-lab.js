@@ -219,6 +219,14 @@
   RP.liveConnect = function (o) { return function (step) { return RP.connectLive({ robotId: o.robotId || null, pass: o.pass || null, pilot: o.pilot || null, ice: o.ice, audio: false, talk: false, onStep: step }); }; };
 
   /* a photo from the visitor's file, made smaller and rewritten, so place and time in it are gone before it leaves this browser */
+  // a row of tabs wider than the phone: bring the chosen one into view, without moving the page
+  RP.reveal = function (el) {
+    setTimeout(function () {
+      for (var p = el.parentElement; p && p !== document.body; p = p.parentElement) if (p.scrollWidth > p.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(p).overflowX)) {
+        p.scrollLeft += el.getBoundingClientRect().left - p.getBoundingClientRect().left - (p.clientWidth - el.offsetWidth) / 2; return;
+      }
+    }, 80);
+  };
   RP.pickPhoto = function (done) {
     var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.style.display = 'none'; document.body.appendChild(i);
     i.onchange = function () {

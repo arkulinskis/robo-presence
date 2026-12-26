@@ -1,6 +1,6 @@
 from anvil import *
 import anvil.server
-from anvil.js import window
+from anvil.js import get_dom_node, window
 
 from ._anvil_designer import RobotTemplate
 from ... import router, rp, state
@@ -62,6 +62,7 @@ class Robot(RobotTemplate):
             state.set_attr(links[name], "href", router.href("robot", R["id"], name))
             if name == self.tab:
                 state.set_attr(links[name], "aria-current", "page")
+                rp.RP.reveal(get_dom_node(links[name]))
             tabs[name].visible = name == self.tab
         tabs[self.tab].show_robot(self)
 

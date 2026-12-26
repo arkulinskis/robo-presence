@@ -73,6 +73,24 @@ never sees the video or the controls. STUN (Google's by default) finds a direct 
   screen awake; answers pilots over WebRTC exactly like a Pi, and plays pilots' push-to-talk voices on the device.
   A big "Privacy: no visits for 30 min" button for whoever is near the robot, and the door chime when someone connects.
 
+**Added in the New Dawn round (December 2026):**
+- **Stop from any page**: a bar on every page while a robot of yours has a pilot (button or Space), `robots_stop` /
+  `robots_release`. The robot stays held until the owner releases it. Robot code 1.1 stops by itself: 0.5 s without a
+  command (Pi), 0.7 s (Arduino), about 1 s if the program hangs, 12 s without the website for class robots.
+- **Reference build** (`#reference`): parts with datasheet links, power order, pins, what was only tested in software,
+  and the public "tested" mark that an admin gives after a seven-day log. **Swap a part** (`#swaps`), **Fault finder** (`#faults`).
+- **Workshop tab** (`#robot/<id>/workshop`): wiring steps to tick, what the software can tell, the test log with photos.
+- **Code** (`#code`, `#code/<id>`): blocks and a small Python side by side, run in a Web Worker without network or page access,
+  in the simulator or on the robot (slowest gear, stops under 25 cm, three minutes).
+- **Weekly course** (`#course`, `#course/plan`): one maze a week from the week number; the server drives the steering again and
+  only its time counts.
+- **Patrol** (`#patrol/<id>`): short moves with snapshots that stay in the tab; owner only, started by hand.
+- **Classes** (`#class`, `#lesson/<n>`, `#join/<code>`, `#team`): teams without accounts, a fleet page, Stop all, lessons and a
+  marking sheet. **Class Pack** ($59 once, `server_code/lifetime_config.py`): twelve teams, five classes, lessons 2 to 4, marks.
+  Payments stay off until the App Secret is set; then nothing is locked.
+- **Robot gallery** (`#builds`): photos (approved by an admin), cost, what the maker would change, report button.
+- Tests: `tools/testing/test_*.py`, `tools/ui/stop_e2e.mjs` (stop and class in real browser tabs), `tools/ui/talk_e2e.mjs`.
+
 **For admins** (`#admin`; your admin email (App Secret `admin_emails`) becomes an admin on first sign-in):
 - **Overview:** people, robots, online now, drives this week, new feedback.
 - **Robots:** every robot with owner, status, brain, parts and drives (never camera access).

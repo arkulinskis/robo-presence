@@ -726,7 +726,7 @@ name: Add a Robot
 native_deps:
   head_html: |
     <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
-    <link rel="stylesheet" href="_/theme/rp-nd.css?v=57587a430a">
+    <link rel="stylesheet" href="_/theme/rp-nd.css?v=e1b4f7160c">
     <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
     <script src="_/theme/legal-kit.js?v=bc0495bc75"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/robopresence.json and run seo.py, not here) -->
@@ -797,7 +797,7 @@ native_deps:
     <script src="_/theme/rp-world.js?v=cf1a081805"></script>
     <script src="_/theme/rp-code.js?v=4d56e4eda5"></script>
     <script src="_/theme/rp-nd.js?v=12108aebdc"></script>
-    <script src="_/theme/rp-lab.js?v=cd7f181796"></script>
+    <script src="_/theme/rp-lab.js?v=b288e19c50"></script>
 package_name: Robo_Presence
 runtime_options:
   client_version: '3'

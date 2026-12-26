@@ -16,7 +16,7 @@ class Reference(ReferenceTemplate):
         d = anvil.server.call("handbook")
         t = d.get("tested")
         if t:
-            dom.put(n["status"], '<div class="rpn-say good"><p><b>Built and tested by %s.</b> %s ran it on %d days and wrote down every fault. The log is at the end of this page.</p></div>'
+            dom.put(n["status"], '<div class="rpn-say good"><p><b>Built and tested by %s.</b> %s drove on %d days, and every fault was written down. The log is at the end of this page.</p></div>'
                     % (dom.esc(t["maker"]), dom.esc(t["name"]), t["days"]))
         else:
             dom.put(n["status"], '<div class="rpn-say"><p><b>Not yet built and tested by us.</b> The parts were chosen from datasheets and the code was tested in software. '

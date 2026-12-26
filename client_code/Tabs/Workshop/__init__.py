@@ -59,9 +59,9 @@ class Workshop(WorkshopTemplate):
                                     "%d of %d days with driving." % (min(days, w["needed"]), w["needed"]))
         n["send"].hidden = bool(w["sent"] or w["tested"]) or days < w["needed"]
         dom.put(n["log"], "".join(
-            '<div class="rpn-day"><b>%s</b><div><p>%d minutes.%s%s%s</p><div class="rpn-pics">%s</div></div><div class="rpn-row">'
+            '<div class="rpn-day"><b>%s</b><div><p>%d minutes.%s%s%s</p><div class="rpn-pics">%s</div><div class="rpn-row">'
             '<button type="button" class="ui-btn sm" data-do="edit" data-id="%s">Edit</button><button type="button" class="ui-btn sm" data-do="photo" data-id="%s">Add a photo</button>'
-            '<button type="button" class="ui-btn ghost sm" data-do="drop_day" data-id="%s" aria-label="Delete %s">Delete</button></div></div>' % (
+            '<button type="button" class="ui-btn ghost sm" data-do="drop_day" data-id="%s" aria-label="Delete %s">Delete</button></div></div></div>' % (
                 dom.esc(state.short_date(e["day"])), e["minutes"] or 0, " <b>Fault:</b> " + dom.lines(e["fault"]) if e["fault"] else "",
                 " <b>Fix:</b> " + dom.lines(e["fix"]) if e["fix"] else "", " " + dom.lines(e["note"]) if e["note"] else "",
                 "".join(self._pic(p) for p in e["photos"]), e["day"], e["day"], e["day"], dom.esc(state.short_date(e["day"]))) for e in w["log"])
