@@ -40,7 +40,7 @@ class Course(CourseTemplate):
         self.week = self.weeks[0]
         dom.put(n["weeks"], "".join('<option value="%s">%s</option>' % (dom.esc(w["week"]), "This week" if i == 0 else "Week %s, to practise" % dom.esc(w["week"].split("-W")[-1]))
                                     for i, w in enumerate(self.weeks)))
-        n["ends"].textContent = "A new course starts on %s." % rp.fmt_date(self.d["ends"])
+        n["ends"].textContent = "The next one comes on %s, your time." % rp.fmt_dt(self.d["ends"])
         dom.show(n["finish_part"], False)
         dom.show(n["editor_part"], False)
         self._board()

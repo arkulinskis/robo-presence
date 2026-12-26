@@ -78,7 +78,7 @@
     function print(text) { out.textContent += (out.textContent ? '\n' : '') + text; if (out.textContent.length > 20000) out.textContent = out.textContent.slice(-15000); out.scrollTop = 1e6; }
     host.appendChild(box);
     if (opts.course) { clock = h('p', 'rpn-clock', '0.00 s'); clock.setAttribute('aria-hidden', 'true'); host.appendChild(clock); }
-    host.appendChild(top); host.appendChild(row); host.appendChild(msg); if (opts.output !== false) host.appendChild(out); host.appendChild(gal);
+    if (live) host.appendChild(top); host.appendChild(row); host.appendChild(msg); if (!live) host.appendChild(top); if (opts.output !== false) host.appendChild(out); host.appendChild(gal);
 
     function keep(src, label) {
       if (!src) return;
@@ -116,7 +116,7 @@
         b.onkeydown = function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); pad[p[0]] = 1; } }; b.onkeyup = b.onblur = function () { pad[p[0]] = 0; };
         pads.appendChild(b);
       });
-      box.appendChild(pads);
+      pads.classList.add('rpn-under'); host.insertBefore(pads, box.nextSibling);
     } else {
       video = h('video'); video.muted = true; video.autoplay = true; video.playsInline = true; video.setAttribute('playsinline', ''); box.appendChild(video);
       cover = h('p', '', 'Not connected yet.'); box.appendChild(cover);

@@ -533,7 +533,7 @@
     { id: 'wait', group: 'Move', text: 'Wait', unit: 's', make: 'wait(1)' },
     { id: 'stop', group: 'Move', text: 'Stop', make: 'stop()' },
     { id: 'set_speed', group: 'Move', text: 'Set speed to', unit: '(1 to 3)', make: 'set_speed(1)' },
-    { id: 'look', group: 'Show', text: 'Look to', unit: '° (minus is left)', make: 'look(30)' },
+    { id: 'look', group: 'Show', text: 'Look to', unit: '°', make: 'look(30)' },
     { id: 'snapshot', group: 'Show', text: 'Take a picture', make: 'snapshot()' },
     { id: 'lights', group: 'Show', text: 'Lights', unit: 'True or False', make: 'lights(True)' },
     { id: 'beep', group: 'Show', text: 'Beep', make: 'beep()' },

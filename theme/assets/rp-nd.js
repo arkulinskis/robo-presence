@@ -267,7 +267,8 @@
           eye.draw();
         },
         resize: function (w, hh) {
-          var a = w / hh; ctx.camera.fov = a < 0.9 ? 52 : a < 1.35 ? 42 : 34; ctx.camera.position.set(0, a < 0.9 ? 10 : 7.4, a < 0.9 ? 17.5 : 13.6); ctx.camera.lookAt(0, 0.75, a < 0.9 ? 0.4 : -0.2); ctx.camera.updateProjectionMatrix();
+          var a = w / hh, tight = { wheels: [-3.7, 3.0], head: [-1.9, 4.2], sonar: [0.3, 4.4], arm: [2.3, 3.7], horn: [4.1, 2.9] }; ctx.camera.fov = a < 0.9 ? 56 : a < 1.35 ? 46 : 34;
+          ITEMS.forEach(function (it) { var o = home[it.id], q = a < 1.35 ? tight[it.id] : it.at; o.pos.set(q[0], 0, q[1]); o.pad.position.set(q[0], 0.015, q[1]); if (!(held && held.id === it.id)) o.g.position.copy(o.pos); }); ctx.camera.position.set(0, a < 0.9 ? 10 : 7.4, a < 0.9 ? 17.5 : 13.6); ctx.camera.lookAt(0, 0.75, a < 0.9 ? 0.4 : -0.2); ctx.camera.updateProjectionMatrix();
           eye.place(w, hh); eyeTag.style.top = (12 + eye.box.h + 6) + 'px'; eyeTag.style.width = eye.box.w + 'px';
         },
         dispose: function () { S = null; eye.dispose(); el.removeEventListener('pointerdown', start); el.removeEventListener('pointermove', drag); el.removeEventListener('pointerup', end); el.removeEventListener('pointercancel', end); el.removeEventListener('touchstart', touch); }
@@ -310,7 +311,7 @@
       function where(now) {
         var s = world.s, x = (s[0] - cx) * U, z = -(s[1] - cy) * U, a = world.a, wide = size[0] / size[1];
         if (mode === 'behind') { look.set(x + Math.cos(s[2]) * 3, 0.6, z - Math.sin(s[2]) * 3); pos.set(x - Math.cos(s[2]) * 6, 5.4, z + Math.sin(s[2]) * 6); }
-        else { var far = Math.max(a.h * U * 1.16, a.w * U * 1.3 / wide); look.set(0, 0, a.h * 0.28); pos.set(0, far * 1.02, far * 0.5); }
+        else { var side = eye.on ? (eye.box.w + 24) / size[0] : 0, far = Math.max(a.h * U * 1.3, a.w * U * 1.46 / (wide * (1 - side))), dx = side * 0.38 * far * wide; look.set(dx, 0, a.h * 0.28); pos.set(dx, far * 1.02, far * 0.5); }
         ctx.camera.position.lerp(pos, now ? 1 : 0.12); var l = ctx.camera.userData.look || (ctx.camera.userData.look = look.clone()); l.lerp(look, now ? 1 : 0.12); ctx.camera.lookAt(l);
       }
       S = { shot: function () { place(); return eye.shot(); }, resize: fitted };
@@ -326,7 +327,7 @@
         resize: fitted,
         dispose: function () { S = null; eye.dispose(); map.hidden = false; tag.hidden = true; flat(); }
       };
-      function fitted(w, hh) { size = [w, hh]; if (mode === 'eye') eye.place(w, hh, { w: Math.min(w, hh * 4 / 3) - 20, left: false, pad: 10 }); else eye.place(w, hh, { w: Math.max(104, Math.min(210, w * 0.24)) }); tag.style.top = (12 + eye.box.h + 6) + 'px'; tag.style.width = eye.box.w + 'px'; tag.hidden = mode === 'eye'; jump = true; }
+      function fitted(w, hh) { size = [w, hh]; eye.on = mode !== 'above' || w >= 560; if (mode === 'eye') eye.place(w, hh, { w: Math.min(w, hh * 4 / 3) - 20, left: false, pad: 10 }); else eye.place(w, hh, { w: Math.max(104, Math.min(210, w * 0.24)) }); tag.style.top = (12 + eye.box.h + 6) + 'px'; tag.style.width = eye.box.w + 'px'; tag.hidden = mode === 'eye' || !eye.on; jump = true; }
     } });
     flat();
     var API = {
