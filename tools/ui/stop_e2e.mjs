@@ -104,6 +104,8 @@ try {
   check(/Running/.test(await B.ev(`document.querySelector('.rpn-lab-see .rpn-msg').textContent`)), 'still running before the stop');
   const t0 = Date.now();
   await C.ev(`(document.activeElement && document.activeElement.blur(), document.body.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true })), true)`);
+  await A.until(`/Stopped from the website/.test(document.body.innerText)`, 'the robot stopped its wheels', 20000);
+  console.log('     Space on another page: the robot had its wheels off after ' + (Date.now() - t0) + ' ms');
   await B.until(`!/Running/.test(document.querySelector('.rpn-lab-see .rpn-msg').textContent)`, 'the program stopped', 20000);
   console.log('     Space on another page stopped the program after ' + (Date.now() - t0) + ' ms: ' + await B.ev(`document.querySelector('.rpn-lab-see .rpn-msg').textContent`));
   check(Date.now() - t0 < 6000, 'stopped within six seconds');

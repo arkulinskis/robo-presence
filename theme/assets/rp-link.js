@@ -166,7 +166,9 @@
       if (r.ice_servers) self.ice = r.ice_servers;
       if (r.config) { self.rev = r.config_rev; if (self.o.onConfig) self.o.onConfig(r.config); self.sentManifest = false; }
       (r.offers || []).forEach(function (o) { self.answer(o); });
-      (r.ended || []).forEach(function (sid) { var s = self.sessions[sid]; if (s) s.close(); });
+      // held: the wheels are off already. A moment before hanging up, so the pilot still reads why (a closed line eats the message,
+      // and their page would only notice after some fifteen seconds)
+      (r.ended || []).forEach(function (sid) { var s = self.sessions[sid]; if (s && self.core.held) setTimeout(s.close, 250); else if (s) s.close(); });
       setTimeout(function () { self.loop(); }, Math.max(300, r.next_ms || 1500));
     }, function (e) {
       if (e.unpaired) { self.running = false; self.log(e.message, 'stop'); if (self.o.onChange) self.o.onChange(); return; }

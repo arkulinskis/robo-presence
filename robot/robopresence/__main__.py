@@ -201,6 +201,8 @@ class Runner:
                                                         "reject": "%s already has %d people connected." % (self.name, len(live))})
                     continue
                 asyncio.get_running_loop().create_task(self.start_session(offer))
+            if self.robot.held and any(sid in self.sessions for sid in r.get("ended") or []):
+                await asyncio.sleep(0.25)  # the wheels are off already; let the pilots read why before the line closes
             for sid in r.get("ended") or []:
                 s = self.sessions.pop(sid, None)
                 if s is not None:

@@ -790,7 +790,7 @@ native_deps:
     <script src="_/theme/rp-kit.js?v=fbd9a10363"></script>
     <script src="_/theme/rp-core.js?v=307eb48a23"></script>
     <script src="_/theme/rp-sim.js?v=7708a32573"></script>
-    <script src="_/theme/rp-link.js?v=40521ea469"></script>
+    <script src="_/theme/rp-link.js?v=5580abe601"></script>
     <script src="_/theme/rp-builder.js?v=58e4a9146d"></script>
     <script src="_/theme/rp-cockpit.js?v=9b36157a47"></script>
     <script src="_/theme/rp-bot.js?v=f254616829"></script>
