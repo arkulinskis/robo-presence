@@ -17,7 +17,7 @@ import datetime as dt
 import re
 
 import anvil.server
-from anvil.tables import app_tables
+from anvil.tables import TransactionConflict, app_tables
 
 from . import common as C
 
@@ -33,6 +33,8 @@ def get(r):
     """The robot's rules ({} when none, or while the column doesn't exist yet)."""
     try:
         v = r[COL]
+    except TransactionConflict:
+        raise
     except Exception:
         return {}
     return v if isinstance(v, dict) else {}
@@ -43,6 +45,8 @@ def put(r, rules):
     try:
         r[COL] = rules
         return True
+    except TransactionConflict:
+        raise
     except Exception as e:
         print("[house_rules] can't save: %r" % e)
         return False

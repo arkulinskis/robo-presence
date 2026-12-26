@@ -11,7 +11,7 @@ import re
 
 import anvil.server
 import anvil.users
-from anvil.tables import app_tables
+from anvil.tables import TransactionConflict, app_tables
 
 
 def now():
@@ -72,9 +72,64 @@ def require_admin():
 
 
 def name_of(user):
+    """The name other people see: only what the person typed, never anything made from their email address."""
     if user is None:
         return "Someone"
-    return user["display_name"] or (user["email"] or "Someone").split("@")[0].capitalize()
+    return (user["display_name"] or "").strip() or "A maker"
+
+
+def table(name):
+    """A table added on the new-dawn branch, or None until the database has it (Schema Mismatch alert)."""
+    try:
+        return getattr(app_tables, name)
+    except TransactionConflict:
+        raise
+    except Exception:
+        return None
+
+
+def col(row, name, default=None):
+    """An optional column: `default` while the database doesn't have it yet."""
+    try:
+        v = row[name]
+    except TransactionConflict:
+        raise
+    except Exception:
+        return default
+    return default if v is None else v
+
+
+def set_col(row, name, value):
+    """Write an optional column; False while the database doesn't have it yet."""
+    try:
+        row[name] = value
+        return True
+    except TransactionConflict:
+        raise
+    except Exception as e:
+        print("[%s] can't save: %r" % (name, e))
+        return False
+
+
+# Names strangers and other classes can read (class teams, the weekly course). A short list: it stops the obvious, a
+# teacher or admin removes the rest.
+BAD_WORDS = ("fuck", "shit", "cunt", "bitch", "nigg", "fagg", "rape", "porn", "penis", "vagina", "dick", "cock", "pussy", "slut",
+             "whore", "nazi", "hitler", "bastard", "wank", "arsehole", "asshole", "retard", "suicide", "putain", "merde", "salope", "encul")
+LEET = str.maketrans("013457@$!", "oieastasi")
+
+
+def team_name(value):
+    """(clean name, None) or (None, why not): 2 to 24 letters and digits, no addresses, no phone numbers, no swearing."""
+    s = text(value, 40)
+    s = re.sub(r"[^\w \-'&.]", "", s).strip(" .-_'")
+    if not 2 <= len(s) <= 24:
+        return None, "A team name has 2 to 24 letters or numbers."
+    if "@" in str(value) or re.search(r"\.(com|net|org|io|ca|fr|uk|lv)\b|www|http", s, re.I) or re.search(r"\d[\d \-.]{5,}\d", s):
+        return None, "Use a made-up team name: no email, web address or phone number."
+    flat = re.sub(r"[^a-z]", "", s.lower().translate(LEET))
+    if any(w in flat for w in BAD_WORDS):
+        return None, "Please choose another team name."
+    return s, None
 
 
 def row_by_id(table, row_id):
@@ -83,6 +138,8 @@ def row_by_id(table, row_id):
         return None
     try:
         return table.get_by_id(row_id)
+    except TransactionConflict:
+        raise
     except Exception:
         return None
 

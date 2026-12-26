@@ -4,6 +4,8 @@
     python -m robopresence run [--sim]          call in, wait for pilots, drive (the systemd service runs this)
     python -m robopresence test [--wheels]      wiggle the servos, flash the switches, read the sensors (and spin the wheels)
     python -m robopresence info                 show the saved pairing and the parts manifest
+    python -m robopresence halt                 switch the wheel pins off (the service runs this whenever the program ends,
+                                                also after a crash, because pins can keep their last state)
 
 --config PATH  (default /etc/robopresence/robot.json) holds the server address and this robot's secret token.
 The hardware config comes from the website (Parts tab) and is cached next to it (hardware.json), so the parts
@@ -159,15 +161,19 @@ class Runner:
             write_json(cache_path(self.args.config), h["config"])
             self._config(h["config"], self.name)
         log.info("%s is online (robot code %s). Waiting for pilots.", self.name, __version__)
+        self.robot.contact(h)
         asyncio.get_running_loop().create_task(self.robot.run())
+        self.robot.start_guard()
         errors = 0
         while True:
-            body = {"telemetry": self.robot.readings(), "sessions": list(self.sessions), "config_rev": self.rev}
+            body = {"telemetry": self.robot.readings(), "sessions": list(self.sessions), "config_rev": self.rev,
+                    "moving": self.robot.moving()}
             if self.sent_manifest != self.robot.manifest_rev:
                 body["manifest"] = self.robot.manifest()
             try:
                 r = await self.api.post("/bot/poll", body)
                 errors = 0
+                self.robot.contact(r)
                 if "manifest" in body:
                     self.sent_manifest = self.robot.manifest_rev
             except Unpaired as e:
@@ -206,6 +212,7 @@ class Runner:
     async def shutdown(self):
         for s in list(self.sessions.values()):
             await s.close()
+        self.robot.stop_guard()
         self.robot.close_parts()
         try:
             await asyncio.wait_for(self.api.event("offline", "%s went offline (shutting down)." % self.name), 4)
@@ -286,6 +293,22 @@ def cmd_test(args):
     return 0
 
 
+def cmd_halt(args):
+    """Wheels off, nothing else: runs after the program ended, however it ended (systemd ExecStopPost). An Arduino needs
+    no help here: its sketch stops the wheels by itself 700 ms after the last command."""
+    cfg = read_json(cache_path(args.config)) or {}
+    specs = [p for p in cfg.get("parts") or [] if p.get("type") == "drive" and p.get("driver") != "arduino"]
+    if not specs:
+        return 0
+    robot = Robot()
+    robot.build({"parts": specs}, "halt")
+    robot.all_safe()
+    bad = [p.error for p in robot.parts if p.error]
+    robot.close_parts()
+    print("Wheels off." if not bad else "Couldn't reach the motor pins: %s" % bad[0])
+    return 1 if bad else 0
+
+
 def cmd_info(args):
     conf = read_json(args.config) or {}
     print("Add a Robot robot code %s" % __version__)
@@ -311,12 +334,13 @@ def main(argv=None):
     t.add_argument("--wheels", action="store_true")
     t.add_argument("--sim", action="store_true")
     sub.add_parser("info")
+    sub.add_parser("halt")
     args = ap.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if args.verbose else logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         datefmt="%H:%M:%S")
     for noisy in ("aioice", "aiortc"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
-    fn = {"claim": cmd_claim, "run": cmd_run, "test": cmd_test, "info": cmd_info}.get(args.cmd)
+    fn = {"claim": cmd_claim, "run": cmd_run, "test": cmd_test, "info": cmd_info, "halt": cmd_halt}.get(args.cmd)
     if fn is None:
         ap.print_help()
         return 2

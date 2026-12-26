@@ -78,7 +78,7 @@ class Arduino:
             while b"\n" in buf:
                 line, buf = buf.split(b"\n", 1)
                 self._line(line.decode("ascii", "replace").strip())
-            if time.time() - last_read > 1.0:
+            if time.time() - last_read > 0.3:  # a sonar reading three times a second, so obstacles are seen in time
                 last_read = time.time()
                 self.send("R")
 

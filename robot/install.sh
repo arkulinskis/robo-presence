@@ -74,7 +74,7 @@ done
 
 cat > /usr/local/bin/robopresence <<'HELPER'
 #!/usr/bin/env bash
-# Add a Robot helper: robopresence status | logs | restart | stop | test [--wheels] | info | update | pair CODE
+# Add a Robot helper: robopresence status | logs | restart | stop | halt | test [--wheels] | info | update | pair CODE
 APP=/opt/robopresence; ETC=/etc/robopresence
 run() { PYTHONPATH="$APP/robot" "$APP/venv/bin/python" -m robopresence --config "$ETC/robot.json" "$@"; }
 case "${1:-help}" in
@@ -82,12 +82,13 @@ case "${1:-help}" in
   logs)    journalctl -u robopresence -f -n 60 ;;
   restart) sudo systemctl restart robopresence && echo "Restarted." ;;
   stop)    sudo systemctl stop robopresence && echo "Stopped." ;;
+  halt)    sudo systemctl stop robopresence; run halt ;;
   test)    shift; sudo systemctl stop robopresence; run test "$@"; sudo systemctl start robopresence ;;
   info)    run info ;;
   update)  curl -fsSL "$(cat "$ETC/server")/install" | sudo bash ;;
   pair)    [ -n "${2:-}" ] || { echo "Usage: robopresence pair ABCD-2345"; exit 1; }
            curl -fsSL "$(cat "$ETC/server")/install?c=$2" | sudo bash ;;
-  *)       echo "robopresence status | logs | restart | stop | test [--wheels] | info | update | pair CODE" ;;
+  *)       echo "robopresence status | logs | restart | stop | halt | test [--wheels] | info | update | pair CODE" ;;
 esac
 HELPER
 chmod +x /usr/local/bin/robopresence
@@ -115,6 +116,8 @@ User=$RUN_AS
 Environment=PYTHONPATH=$APP/robot
 Environment=PYTHONUNBUFFERED=1
 ExecStart=$APP/venv/bin/python -m robopresence --config $ETC/robot.json run
+# however the program ends (also a crash or kill), switch the wheel pins off: pins can keep their last state
+ExecStopPost=-$APP/venv/bin/python -m robopresence --config $ETC/robot.json halt
 Restart=always
 RestartSec=5
 # exit code 3 = unpaired in the website: don't keep knocking

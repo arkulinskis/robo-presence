@@ -43,6 +43,10 @@ class NoSuchColumnError(KeyError):
     pass
 
 
+class TransactionConflict(TableError):
+    pass
+
+
 class _Query(object):
     """A q.* query: test(value) says whether a cell value matches."""
     def __init__(self, test, kw=None, combine=None):

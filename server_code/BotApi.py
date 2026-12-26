@@ -6,6 +6,8 @@
   POST /bot/hello        {token, manifest, info}          -> {config, config_rev, ice_servers, poll_ms, name}
   POST /bot/poll         {token, telemetry, sessions, manifest?, config_rev}
                                                           -> {offers: [...], ended: [...], config?, next_ms}
+                                                          (since 1.1: hold = stop and stay stopped, leash_s; older robots
+                                                          ignore both and stop because their sessions are in "ended")
   POST /bot/answer       {token, session, sdp}  or  {token, session, reject: "reason"}
   POST /bot/event        {token, kind, text}
 
@@ -19,11 +21,12 @@ import anvil.server
 from anvil.tables import app_tables
 
 from . import common as C
-from . import HouseRules, Parts, Robots
+from . import HouseRules, Parts, Robots, Stops
 
 MAX_BODY = 60000
 EVENT_KINDS = ("info", "warn", "error", "stop", "online", "offline", "drive", "config", "paired")
 KEEP_EVENTS = 200
+LIVE_MS = 1000  # a robot with a pilot checks in at least this often, so a stop from the website arrives in a second or two
 
 
 def _body():
@@ -143,7 +146,7 @@ def bot_hello(**q):
     _came_online(r)
     n = Robots.network()
     return _reply({"ok": True, "robot_id": r.get_id(), "name": r["name"], "config": r["config"], "config_rev": r["config_rev"] or 1,
-                   "ice_servers": Robots.ice_servers(), "poll_ms": _next_ms(r)})
+                   "ice_servers": Robots.ice_servers(), "poll_ms": _next_ms(r), "hold": Stops.held(r), "leash_s": Stops.leash(r)})
 
 
 @anvil.server.http_endpoint("/bot/poll", methods=["POST"])
@@ -153,8 +156,9 @@ def bot_poll(**q):
     if r is None:
         return _denied()
     _came_online(r)
-    if isinstance(b.get("telemetry"), dict):
-        r["telemetry"] = _clean_tel(b["telemetry"])
+    live = len(b["sessions"]) if isinstance(b.get("sessions"), list) else 0
+    if isinstance(b.get("telemetry"), dict):  # _live / _moving: for the stop bar the owner sees on every page (Stops.py)
+        r["telemetry"] = dict(_clean_tel(b["telemetry"]), _live=live, _moving=bool(b["moving"]) if "moving" in b else live > 0)
     if b.get("manifest") is not None:
         m = Parts.clean_manifest(b.get("manifest"))
         if m is not None:
@@ -170,18 +174,23 @@ def bot_poll(**q):
             s["state"] = "delivered"
             offers.append({"session": s.get_id(), "sdp": s["offer"], "role": s["role"], "pilot": s["pilot_name"] or "Someone"})
     ended = []
+    held = Stops.held(r)
     closed = HouseRules.blocked(r, "visitor")  # a privacy pause started or the visiting hours ended: visitors leave
     for sid in (b.get("sessions") if isinstance(b.get("sessions"), list) else [])[:12]:
         s = C.row_by_id(app_tables.sessions, sid)
         if s is None or s["robot"] != r or s["state"] in ("ended", "timeout", "rejected"):
             ended.append(sid)
+        elif held:
+            s["state"] = "ended"
+            ended.append(sid)  # stopped from the website: every robot, also one with older code, drops its pilots
         elif s["guest_pass"] is not None and C.iso(s["guest_pass"]["expires"]) < C.iso(stamp):
             s["state"] = "ended"
             ended.append(sid)  # a guest pass ran out mid-drive
         elif closed and (s["guest_pass"] is not None or s["user"] != r["owner"]):
             s["state"] = "ended"
             ended.append(sid)
-    out = {"ok": True, "offers": offers, "ended": ended, "next_ms": _next_ms(r), "config_rev": r["config_rev"] or 1,
+    out = {"ok": True, "offers": offers, "ended": ended, "next_ms": min(_next_ms(r), LIVE_MS) if live else _next_ms(r),
+           "config_rev": r["config_rev"] or 1, "hold": held, "leash_s": Stops.leash(r),
            "ice_servers": Robots.ice_servers() if offers else None}
     try:
         have = int(b.get("config_rev") or 0)

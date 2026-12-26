@@ -14,7 +14,7 @@ import anvil.server
 from anvil.tables import app_tables
 
 from . import common as C
-from . import HouseRules, Robots, Sharing
+from . import HouseRules, Robots, Sharing, Stops
 
 OFFER_TTL_S = 40
 MAX_SDP = 30000
@@ -42,9 +42,10 @@ def drive_open(robot_id, pass_token=None):
     r, role, me, p = _resolve(robot_id, pass_token)
     if r is None:
         return C.fail(role)
-    closed = HouseRules.blocked(r, role)
+    closed = Stops.message(r) or HouseRules.blocked(r, role)
     if closed:
-        return dict(C.fail(closed), closed=True, robot={"name": r["name"], "color": r["color"] or "orange"})
+        return dict(C.fail(closed), closed=True, held=Stops.held(r), mine=role == "owner",
+                    robot={"id": r.get_id() if role == "owner" else None, "name": r["name"], "color": r["color"] or "orange"})
     if not r["is_demo"]:
         r["wanted_until"] = C.now() + dt.timedelta(seconds=90)  # the robot checks in faster while someone is about to drive
     m = Robots.reported_manifest(r)
@@ -65,7 +66,7 @@ def drive_offer(robot_id, sdp, pass_token=None, pilot_name=None):
         return C.fail("Showroom robots run on the simulator. Open it from the garage.")
     if role not in ("owner", "pilot", "viewer"):
         return C.fail("You can't connect to this robot.")
-    closed = HouseRules.blocked(r, role)
+    closed = Stops.message(r) or HouseRules.blocked(r, role)
     if closed:
         return dict(C.fail(closed), closed=True)
     if not isinstance(sdp, str) or "v=0" not in sdp[:20] or len(sdp) > MAX_SDP:

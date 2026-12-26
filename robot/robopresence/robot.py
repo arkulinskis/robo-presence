@@ -16,18 +16,29 @@ Robot -> cockpit
 
 Safety: the wheels stop when no drive message arrives for watchdog_ms (Wi-Fi dropout), when the driver
 disconnects, on emergency stop, and (with a distance sensor's stop_at) forward driving pauses near obstacles.
+Since 1.1.0 also:
+  - after STOP the wheels stay stopped until the driver lets go of the joystick once (a held joystick can't restart them)
+  - hold: the owner's or teacher's "stop" from the website ({"hold": true} in the /bot/poll reply) stops the wheels and
+    keeps them stopped until the website lets go; a server that doesn't know the word never holds
+  - leash_s (from /bot/hello and /bot/poll; class robots): no contact with the website for that long = wheels stopped,
+    so a teacher's stop can't be missed
+  - held buttons (a horn) are let go by the same watchdog
+  - guard: a second thread that stops the wheels if this program's main loop itself hangs
 """
 import asyncio
 import json
 import logging
 import platform
 import socket
+import threading
 import time
 
 from . import __version__, parts as P, speaker
 
 log = logging.getLogger("robopresence")
 SENSOR_TYPES = ("gauge", "distance")
+BUTTON_S = 2.5  # a held button is let go when its pilot has been silent this long
+GUARD_S = 1.0  # the main loop runs 50 times a second; silent for this long = the guard thread stops the wheels
 
 
 def model_name():
@@ -64,6 +75,14 @@ class Robot:
         self.camera_desc = ""
         self.stopped_by_watchdog = False
         self._state_dirty = False
+        self.latched = False      # STOP was pressed while driving: wait for the joystick to come back to the middle
+        self.held = False         # the website's stop (owner or teacher)
+        self.leash = 0.0          # seconds without the website before the wheels stop (0 = off)
+        self.last_contact = time.monotonic()
+        self.last_input = 0.0     # the driver's last message of any kind (the cockpit pings once a second)
+        self.pushed = 0.0         # the last time the joystick was off centre
+        self.beat = 0.0           # time of the last main-loop turn, for the guard thread
+        self._guard = None
 
     # ------------------------------------------------------------------------------- building
     def build(self, config, name=None):
@@ -236,6 +255,7 @@ class Robot:
         if self.driver is not session:
             self.all_safe(keep_servos=True)
         self.driver = session
+        self.latched = False
         self.last_seq = {}
         self.broadcast({"t": "state", "values": self.state_values(), "seat": self.seat()})
         self.broadcast({"t": "log", "level": "info", "text": "%s is driving." % session.pilot})
@@ -250,6 +270,59 @@ class Robot:
         self.broadcast({"t": "log", "level": level, "text": text})
         if level in ("warn", "stop", "error"):
             self.notify(level if level != "error" else "warn", text)
+
+    def hold(self, on, who="the website"):
+        """The website's stop: wheels off, and driving refused until it is released."""
+        on = bool(on)
+        if on and not self.held:
+            self.held = True
+            self.all_safe()
+            self.note("stop", "Stopped from %s. It drives again once the stop is released there." % who)
+        elif self.held and not on:
+            self.held = False
+            self.latched = time.monotonic() - self.pushed < 0.5  # still pushing: they have to let go once
+            self.note("info", "The stop was released: you can drive again.")
+
+    def contact(self, reply=None):
+        """The website answered (robopresence/__main__.py): the leash starts again, and its stop is obeyed."""
+        self.last_contact = time.monotonic()
+        if isinstance(reply, dict):
+            self.leash = max(0.0, P.num(reply.get("leash_s")))
+            self.hold(bool(reply.get("hold")))
+
+    def off_leash(self):
+        return self.leash > 0 and time.monotonic() - self.last_contact > self.leash
+
+    def moving(self):
+        d = self.part_of_type("drive")
+        return d is not None and (d.left != 0 or d.right != 0)
+
+    def may_drive(self):
+        return not self.held and not self.off_leash()
+
+    def start_guard(self):
+        """A thread of its own: if the main loop hangs, nothing else would run the watchdog, so this stops the wheels."""
+        if self._guard is not None:
+            return
+        self.beat = time.monotonic()
+
+        def watch():
+            tripped = False
+            while self._guard is not None:
+                time.sleep(0.1)
+                late = time.monotonic() - self.beat
+                if late > GUARD_S and not tripped:
+                    tripped = True
+                    log.warning("The main loop has been silent for %.1f s: wheels stopped by the guard.", late)
+                    self.all_safe()
+                elif late <= GUARD_S:
+                    tripped = False
+
+        self._guard = threading.Thread(target=watch, daemon=True)
+        self._guard.start()
+
+    def stop_guard(self):
+        self._guard = None
 
     def all_safe(self, keep_servos=True):
         for p in self.parts:
@@ -266,6 +339,8 @@ class Robot:
         if not isinstance(msg, dict):
             return
         t = msg.get("t")
+        if session is self.driver:
+            self.last_input = time.monotonic()
         if t == "ping":
             session.send({"t": "pong", "n": msg.get("n"), "ts": msg.get("ts"), "robot_ms": int(time.time() * 1000)})
             return
@@ -274,6 +349,9 @@ class Robot:
             session.send({"t": "state", "values": self.state_values(), "seat": self.seat(), "you": session.id})
             return
         if t == "stop":
+            d = self.part_of_type("drive")
+            if d is not None and d.target != (0.0, 0.0):
+                self.latched = True  # someone is still pushing the joystick: ignore it until they let go once
             self.all_safe()
             self.note("stop", "Emergency stop pressed by %s." % session.pilot)
             return
@@ -296,6 +374,13 @@ class Robot:
         if t == "drive":
             d = self.part_of_type("drive")
             if d is not None:
+                still = P.num(msg.get("x")) == 0 and P.num(msg.get("y")) == 0
+                if still:
+                    self.latched = False
+                else:
+                    self.pushed = time.monotonic()
+                if not still and (self.latched or not self.may_drive()):
+                    return
                 d.drive(msg.get("x"), msg.get("y"))
                 self.last_drive = time.monotonic()
                 self.stopped_by_watchdog = False
@@ -320,12 +405,12 @@ class Robot:
 
     # ------------------------------------------------------------------------------- the control loop
     async def run(self):
-        """50 Hz: move servos and wheels smoothly, watchdog. 1 Hz: telemetry to every pilot."""
+        """50 Hz: move servos and wheels smoothly, watchdog. 1 Hz (4 Hz while moving): telemetry to every pilot."""
         last, last_tel, last_state = time.monotonic(), 0.0, 0.0
         self._state_dirty = False
         while True:
             await asyncio.sleep(0.02)
-            now = time.monotonic()
+            now = self.beat = time.monotonic()
             dt, last = now - last, now
             wd = int((self.config.get("safety") or {}).get("watchdog_ms") or 500) / 1000.0
             d = self.part_of_type("drive")
@@ -334,6 +419,15 @@ class Robot:
                 if not self.stopped_by_watchdog:
                     self.stopped_by_watchdog = True
                     self.note("stop", "Wheels stopped: no signal from the pilot for %.1f s." % wd)
+            if d is not None and d.target != (0.0, 0.0) and self.off_leash():
+                d.safe()
+                self.latched = True
+                self.note("stop", "Wheels stopped: no contact with the website for %d s, so its stop button couldn't reach this robot." % self.leash)
+            if self.driver is not None and now - self.last_input > BUTTON_S:
+                for p in self.parts:
+                    if p.type == "button" and p.value and not p.error:
+                        p.safe()  # the pilot went silent with a finger on the horn
+                        self._state_dirty = True
             for p in self.parts:
                 if not p.error:
                     try:
@@ -347,6 +441,7 @@ class Robot:
             if self.sessions and self._state_dirty and now - last_state > 0.1:
                 last_state, self._state_dirty = now, False
                 self.broadcast({"t": "state", "values": self.state_values(), "seat": self.seat()})
-            if self.sessions and now - last_tel > 1.0:
+            moving = d is not None and (d.left != 0 or d.right != 0)
+            if self.sessions and now - last_tel > (0.25 if moving else 1.0):
                 last_tel = now
                 self.broadcast({"t": "tel", "sensors": self.readings(), "values": self.state_values()})

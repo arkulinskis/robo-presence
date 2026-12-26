@@ -14,11 +14,11 @@ import secrets
 import anvil.http
 import anvil.secrets
 import anvil.server
-from anvil.tables import app_tables
+from anvil.tables import TransactionConflict, app_tables
 import anvil.tables as tables
 
 from . import common as C
-from . import DemoData, HouseRules, Parts
+from . import DemoData, HouseRules, Parts, Stops
 
 ONLINE_S = 15            # a robot that called in during the last 15 seconds is online
 CODE_HOURS = 24          # install codes work for a day
@@ -186,7 +186,7 @@ def card(r, role):
             "board": (r["config"] or {}).get("board", "pi"), "model": C.text(info.get("model"), 60),
             "controls": [c["type"] for c in m.get("controls", [])], "sensors": len(m.get("sensors", [])),
             "battery": battery, "owner": C.name_of(r["owner"]) if role != "owner" else None, "notes": r["notes"] or "",
-            "visit": None if r["is_demo"] else HouseRules.status(r)["short"]}
+            "visit": None if r["is_demo"] else ("Stopped" if Stops.held(r) else HouseRules.status(r)["short"])}
 
 
 @anvil.server.callable(require_user=True)
@@ -233,6 +233,10 @@ def detail(r, role):
         "api_origin": anvil.server.get_api_origin(),
         "visit_status": HouseRules.status(r),
     })
+    if not owner and not r["is_demo"]:  # a pilot or viewer needs none of the home network's details, nor who else was invited
+        out["info"] = {k: v for k, v in out["info"].items() if k not in ("ip", "host")}
+        out["events"] = [e for e in out["events"] if e["kind"] in ("online", "offline", "stop")]
+    out["held"] = Stops.held(r)
     if owner:
         code = r["install_code"]
         exp = r["install_code_expires"]
@@ -258,10 +262,13 @@ def sheet_of(r):
     """The robot's public build sheet settings (optional column robots.build_sheet; showroom robots are always public)."""
     try:
         v = r["build_sheet"]
+    except TransactionConflict:
+        raise
     except Exception:
         v = None
     v = v if isinstance(v, dict) else {}
-    return {"public": bool(v.get("public")) or bool(r["is_demo"]), "story": v.get("story") or ""}
+    return {"public": bool(v.get("public")) or bool(r["is_demo"]), "story": v.get("story") or "", "cost": v.get("cost"),
+            "currency": v.get("currency") or "", "changes": v.get("changes") or "", "hidden": bool(v.get("hidden"))}
 
 
 @anvil.server.callable(require_user=True)
@@ -430,6 +437,13 @@ def delete_robot_rows(r):
     for t in (app_tables.events, app_tables.sessions, app_tables.shares):
         for x in t.search(robot=r):
             x.delete()
+    for name, column in (("robot_photos", "robot"), ("class_teams", "robot")):
+        t = C.table(name)
+        for x in (list(t.search(**{column: r})) if t is not None else []):
+            if name == "robot_photos":
+                x.delete()
+            else:
+                x.update(robot=None, guest_pass=None)
     for x in app_tables.passes.search(robot=r):
         x.delete()
     r.delete()
