@@ -20,6 +20,7 @@ class Drive(DriveTemplate):
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.guest_part.visible = False
+        self.release_button.visible = False
         self.args = list(args)
         self.me = state.me()
         self.back, self.back_label = ("#garage", "Garage") if self.me else ("#landing", "Home")
@@ -48,6 +49,9 @@ class Drive(DriveTemplate):
                        "manifest": r["manifest"]} if r else SIM)
         else:
             d = anvil.server.call("drive_open", a[0])
+            if not d.get("ok") and d.get("held"):
+                self._held(d)
+                return
             if not d.get("ok") and d.get("closed"):
                 self._closed(d.get("robot") or {}, d.get("error") or "")
                 return
@@ -125,6 +129,17 @@ class Drive(DriveTemplate):
         self.guest_form.visible = False
         self.sim_link.visible = True
         self._done()
+
+    def _held(self, d):
+        """Somebody pressed "Stop now" on the website. The owner can release it right here."""
+        self._closed(d.get("robot") or {}, d.get("error") or "")
+        self.guest_title.text = "Stopped"
+        self.release_button.visible = bool(d.get("mine"))
+
+    @handle("release_button", "click")
+    def release_button_click(self, **event_args):
+        if state.call("robots_release", [self.args[0]]):
+            router.show()
 
     def _done(self):
         from anvil.js import window

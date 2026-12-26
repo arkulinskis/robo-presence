@@ -2,7 +2,7 @@ from anvil import *
 import anvil.js
 
 from ._anvil_designer import LandingTemplate
-from ... import state
+from ... import rp, state
 
 # The app's video on the Addanapp YouTube channel (APP_MAKER/youtube/manifest.json), shown in the Watch section.
 YT_VIDEO = "pQIaK50iWAY"
@@ -11,12 +11,14 @@ YT_HOWTO = "NnJ4ZB52ac4"
 
 
 class Landing(LandingTemplate):
-    """#landing (Persuade; also "About" for members): the promise with the live-cockpit hero art, the Watch section
-    (the YouTube video), how it works, "your robot tells the cockpit what it has", features, questions. Static copy
+    """#landing (Persuade; also "About" for members): the workbench as the first screen (RP.bench: put parts on a robot and
+    drive it), how it works, "your robot tells the cockpit what it has", stopping, questions, the Watch section (YouTube). Static copy
     lives in the template; members get "Open your garage" instead of "Start your garage"."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
+        self._bench = rp.loose(None)
+        self.dom_nodes["still"].innerHTML = rp.art("orange", pan=14, tilt=6, eyes="on")
         if state.me():
             state.set_attr(self.hero_cta, "href", "#garage")
             anvil.js.get_dom_node(self.hero_cta).innerHTML = '<i class="ic ic-robot"></i>Open your garage'
@@ -24,6 +26,16 @@ class Landing(LandingTemplate):
             anvil.js.get_dom_node(self.band_cta).textContent = "Open your garage"
         self.dom_nodes["yt_cover"].addEventListener("click", self._play)
         self.dom_nodes["yt_cover_howto"].addEventListener("click", self._play_howto)
+
+    @handle("", "show")
+    def form_show(self, **event_args):
+        if self._bench is None:
+            self._bench = rp.RP.bench(self.dom_nodes["bench"])
+
+    def leave(self):
+        if self._bench is not None:
+            self._bench.stop()
+            self._bench = None
 
     def _play(self, event):
         """Swap the video's cover for YouTube's player (privacy-enhanced); nothing loads from YouTube before this click."""

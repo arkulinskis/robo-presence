@@ -1,0 +1,45 @@
+<anvil-form layout="Robo_Presence.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rpn-page" anvil:dom-node="page">
+      <div class="rpn-two">
+        <div class="rpn-top">
+          <h1>The reference build</h1>
+          <p>One robot, one parts list, one wiring plan. If you build this one, every page here fits it: the pins, the pictures, the fault finder and the lessons.</p>
+          <div anvil:dom-node="status"></div>
+          <div class="rpn-row rpn-gap rpn-noprint">
+            <button type="button" class="ui-btn primary" data-do="build">Put it in my garage</button>
+            <button type="button" class="ui-btn" data-do="print"><i class="ic ic-print"></i>Print this page</button>
+          </div>
+        </div>
+        <div class="rpn-model rpn-noprint" anvil:dom-node="model" role="img" aria-label="Drawing of the reference robot: two wheels, a deck with the computer, a camera on a turning head, a distance sensor"></div>
+      </div>
+
+      <h2>Parts</h2>
+      <p anvil:dom-node="checked"></p>
+      <div class="rpn-scroll"><table class="rpn-table rpn-stackt"><thead><tr><th>How many</th><th>Part</th><th>Numbers that matter</th><th>Price</th><th>Source</th></tr></thead><tbody anvil:dom-node="parts"></tbody></table></div>
+      <p>Something else in your drawer? <a href="#swaps">See what changes when you swap a part</a>.</p>
+
+      <h2>Power, in this order</h2>
+      <ol class="rpn-list" anvil:dom-node="power"></ol>
+
+      <h2>Signal wires</h2>
+      <p>The same pins as in the Parts tab of a new Raspberry Pi robot. The header pin is the number you count on the board.</p>
+      <div class="rpn-scroll"><table class="rpn-table"><thead><tr><th>Part</th><th>Wire</th><th>Goes to</th></tr></thead><tbody anvil:dom-node="pins"></tbody></table></div>
+
+      <div class="rpn-two">
+        <div><h2>Tested in software</h2><div anvil:dom-node="software"></div></div>
+        <div anvil:dom-node="untested_part"><h2>Not tested yet</h2><div anvil:dom-node="untested"></div></div>
+      </div>
+
+      <h2>Before you switch it on</h2>
+      <div anvil:dom-node="safety"></div>
+
+      <div anvil:dom-node="log_part"><h2>The test log</h2><div anvil:dom-node="log"></div></div>
+
+      <h2>Would you like to be the one who tests it?</h2>
+      <p>Build it, drive it on seven different days and write the log in your robot's Workshop tab: minutes, faults, fixes, a photo. Send it in. After somebody here has read it, this page shows your log and your name.</p>
+      <details class="rpn-fault"><summary>What to film while you build</summary><div anvil:dom-node="filming"></div></details>
+      <details class="rpn-fault"><summary>Sources</summary><ul class="rpn-list rpn-src" anvil:dom-node="sources"></ul></details>
+    </div>
+  </anvil-block>
+</anvil-form>

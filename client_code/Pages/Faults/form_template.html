@@ -1,0 +1,14 @@
+<anvil-form layout="Robo_Presence.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rpn-page" anvil:dom-node="page">
+      <div class="rpn-top">
+        <h1>Fault finder</h1>
+        <p>Choose what you see. Do the three checks in order: the first one is the most likely and the quickest. Switch the power off before you touch a wire.</p>
+        <p anvil:dom-node="who"></p>
+      </div>
+      <div anvil:dom-node="list"></div>
+      <h2>Still stuck?</h2>
+      <p>The robot writes down why it stopped: open its Log tab, or type <code>robopresence logs</code> on the Pi. No picture or no connection? The <a href="#check">connection check</a> takes ten seconds.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

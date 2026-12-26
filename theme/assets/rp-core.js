@@ -69,48 +69,30 @@
   };
   RP.color = function (name) { return RP.COLORS[name] || RP.COLORS.orange; };
 
-  /* A tracked robot with binocular eyes. opts: {pan, tilt (degrees), lights (bool), arms (bool), eyes ('on'|'off'), small} */
+  /* The reference robot from the front: a deck on two wheels, a camera with one lens on a turning head, two round sensors.
+     opts: {pan, tilt (degrees), lights (bool), eyes ('on'|'off'), small}; arms is no longer drawn. */
   RP.robotArt = function (colorName, opts) {
     opts = opts || {};
     var c = RP.color(colorName), ink = '#1a1712', paper = '#f4eedd';  // a real object: the same colours in light and dark
     var pan = Math.max(-80, Math.min(80, opts.pan || 0)), tilt = Math.max(-40, Math.min(60, opts.tilt || 0));
-    var dx = pan / 80 * 9, rot = -tilt * 0.22, eye = opts.eyes === 'off' ? 'var(--c-faint)' : '#f4eedd';
-    var glow = opts.lights ? 1 : 0;
-    var arms = opts.arms === false ? '' :
-      '<g stroke="' + ink + '" stroke-width="5" stroke-linecap="round" fill="none">' +
-      '<path d="M70 138 L44 128 L36 108"/><path d="M170 138 L196 128 L204 110"/></g>' +
-      '<g fill="' + c.dark + '" stroke="' + ink + '" stroke-width="3"><path d="M30 108 l6 -12 l10 4 l-4 12 z"/><path d="M198 110 l6 -12 l10 4 l-4 12 z"/></g>';
-    return '<svg class="rp-art" viewBox="0 0 240 240" role="img" aria-label="A tracked robot with binocular eyes">' +
-      (opts.small ? '' : '<ellipse cx="120" cy="222" rx="96" ry="9" fill="var(--c-ink)" opacity=".12"/>') +
-      // light beams
-      '<g class="eye-glow" opacity="' + glow + '"><path d="M' + (96 + dx) + ' 70 L-10 30 L-10 130 Z" fill="#ffe29a" opacity=".35"/>' +
-      '<path d="M' + (144 + dx) + ' 70 L250 30 L250 130 Z" fill="#ffe29a" opacity=".35"/></g>' +
-      // treads
-      '<rect x="26" y="172" width="188" height="44" rx="22" fill="' + ink + '"/>' +
-      '<rect x="34" y="180" width="172" height="28" rx="14" fill="none" stroke="' + paper + '" stroke-width="2" stroke-dasharray="6 6" opacity=".45"/>' +
-      [52, 86, 120, 154, 188].map(function (x) { return '<circle cx="' + x + '" cy="194" r="10" fill="' + c.dark + '" stroke="' + paper + '" stroke-width="2.5"/>'; }).join('') +
-      arms +
-      // body
-      '<path d="M62 124 H178 L188 174 H52 Z" fill="' + c.body + '" stroke="' + ink + '" stroke-width="4" stroke-linejoin="round"/>' +
-      '<rect x="88" y="136" width="64" height="22" rx="3" fill="' + paper + '" stroke="' + ink + '" stroke-width="3"/>' +
-      '<path d="M96 147 h10 M112 147 h6 M124 147 h18" stroke="' + c.body + '" stroke-width="3" stroke-linecap="round"/>' +
-      '<circle cx="70" cy="134" r="2.5" fill="' + ink + '"/><circle cx="170" cy="134" r="2.5" fill="' + ink + '"/>' +
-      '<path d="M56 166 H184" stroke="' + ink + '" stroke-width="3"/>' +
-      // neck
-      '<rect x="112" y="84" width="16" height="42" rx="3" fill="' + c.dark + '" stroke="' + ink + '" stroke-width="3.5"/>' +
-      '<circle cx="120" cy="96" r="6" fill="' + paper + '" stroke="' + ink + '" stroke-width="3"/>' +
-      // head (pans and tilts)
-      '<g transform="translate(' + dx.toFixed(1) + ' 0) rotate(' + rot.toFixed(1) + ' 120 84)">' +
-      '<rect x="66" y="34" width="108" height="12" rx="3" fill="' + ink + '"/>' +
-      '<rect x="116" y="44" width="8" height="10" fill="' + ink + '"/>' +
-      '<circle cx="96" cy="70" r="24" fill="' + ink + '"/><circle cx="144" cy="70" r="24" fill="' + ink + '"/>' +
-      '<rect x="96" y="58" width="48" height="24" fill="' + ink + '"/>' +
-      '<circle cx="96" cy="70" r="14" fill="' + eye + '"/><circle cx="144" cy="70" r="14" fill="' + eye + '"/>' +
-      '<circle cx="' + (96 + dx * 0.45).toFixed(1) + '" cy="' + (70 - tilt * 0.08).toFixed(1) + '" r="6.5" fill="' + ink + '"/>' +
-      '<circle cx="' + (144 + dx * 0.45).toFixed(1) + '" cy="' + (70 - tilt * 0.08).toFixed(1) + '" r="6.5" fill="' + ink + '"/>' +
-      '<circle cx="91" cy="65" r="2.6" fill="#f4eedd"/><circle cx="139" cy="65" r="2.6" fill="#f4eedd"/>' +
-      '<rect x="166" y="22" width="4" height="14" fill="' + ink + '"/><circle cx="168" cy="20" r="4" fill="' + c.body + '" stroke="' + ink + '" stroke-width="2.5"/>' +
-      '</g></svg>';
+    var dx = pan / 80 * 20, dy = -tilt * 0.12, on = opts.eyes !== 'off', out = function (w) { return ' stroke="' + ink + '" stroke-width="' + (w || 4) + '" stroke-linejoin="round"'; };
+    function wheel(x) { return '<rect x="' + x + '" y="136" width="34" height="80" rx="9" fill="' + ink + '"/><rect x="' + (x + 5) + '" y="150" width="24" height="52" rx="4" fill="#e9b42c"' + out(3) + '/><path d="M' + (x + 5) + ' 176h24" stroke="' + ink + '" stroke-width="3"/>'; }
+    function eye(x) { return '<circle cx="' + x + '" cy="160" r="13" fill="#c9cdcb"' + out(3.5) + '/><circle cx="' + x + '" cy="160" r="7.5" fill="#6f7674"/><path d="M' + (x - 5) + ' 160h10M' + x + ' 155v10" stroke="#c9cdcb" stroke-width="1.5"/>'; }
+    return '<svg class="rp-art" viewBox="0 0 240 240" role="img" aria-label="A small robot: two wheels, a deck, and one camera on a turning head">' +
+      (opts.small ? '' : '<ellipse cx="120" cy="219" rx="92" ry="7" fill="var(--c-ink)" opacity=".13"/>') +
+      '<g class="eye-glow" opacity="' + (opts.lights ? 1 : 0) + '"><path d="M' + (120 + dx) + ' 66L-6 24V128Z" fill="#ffe29a" opacity=".3"/><path d="M' + (120 + dx) + ' 66L246 24V128Z" fill="#ffe29a" opacity=".3"/></g>' +
+      '<path d="M58 176H182" stroke="' + ink + '" stroke-width="9"/>' + wheel(22) + wheel(184) +
+      '<rect x="62" y="142" width="116" height="38" rx="6" fill="' + c.dark + '"' + out() + '/>' +
+      '<rect x="50" y="124" width="140" height="20" rx="5" fill="' + c.body + '"' + out() + '/>' +
+      [62, 178].map(function (x) { return '<circle cx="' + x + '" cy="134" r="3" fill="' + ink + '"/>'; }).join('') +
+      '<rect x="88" y="144" width="64" height="32" rx="4" fill="#3f6f9c"' + out(3) + '/>' + eye(105) + eye(135) +
+      '<path d="M92 180l-5 14h12z" fill="' + paper + '"' + out(3) + '/><path d="M148 180l5 14h-12z" fill="' + paper + '"' + out(3) + '/>' +
+      '<rect x="100" y="106" width="40" height="19" rx="3" fill="' + ink + '"/><rect x="111" y="88" width="18" height="20" fill="' + c.dark + '"' + out(3.5) + '/>' +
+      '<path d="M182 124V58" stroke="' + ink + '" stroke-width="4"/><circle cx="182" cy="54" r="6" fill="' + c.body + '"' + out(3) + '/>' +
+      '<g transform="translate(' + (dx * 0.35).toFixed(1) + ' ' + dy.toFixed(1) + ')">' +
+      '<rect x="78" y="42" width="84" height="50" rx="9" fill="' + c.body + '"' + out() + '/><rect x="78" y="42" width="84" height="11" rx="5" fill="' + c.dark + '"' + out(3) + '/>' +
+      '<circle cx="' + (120 + dx * 0.45).toFixed(1) + '" cy="71" r="17" fill="' + ink + '"/><circle cx="' + (120 + dx * 0.55).toFixed(1) + '" cy="71" r="10.5" fill="' + (on ? '#3f7fae' : '#5b605c') + '"/><circle cx="' + (116 + dx * 0.55).toFixed(1) + '" cy="67" r="3.6" fill="#f4eedd"/>' +
+      '<circle cx="152" cy="62" r="3.4" fill="' + (on ? '#d9321d' : '#3a3b34') + '"/></g></svg>';
   };
 
   /* ---------------------------------------------------------------- status */

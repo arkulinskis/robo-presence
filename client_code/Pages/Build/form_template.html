@@ -21,11 +21,16 @@
             <anvil-component type="Label" name="mine_note" prop:role='["fine-print"]' prop:text="This is your robot. Change what's shown in its Overview tab." prop:visible="false"></anvil-component>
           </div>
         </div>
+        <p class="rpn-say good" anvil:dom-node="tested"><b>Tested.</b> Its maker drove it on seven days and wrote down every fault. <a href="#reference">Read the log</a></p>
+        <div class="rpn-pics rpn-gallery" anvil:dom-node="photos"></div>
+        <div class="rpn-tab rpn-gap" anvil:dom-node="changes"></div>
         <div class="rb-cols">
           <div>
             <div class="ui-card">
               <h3>Parts</h3>
               <anvil-component type="RepeatingPanel" name="parts_panel" prop:item_template="Robo_Presence.Items.KvRow" prop:role='["rp-kv", "bd-parts"]'></anvil-component>
+              <div class="ui-row"><anvil-component type="Button" name="copy_button" prop:text="Copy the parts list" prop:role='["btn", "ic-copy"]'></anvil-component></div>
+              <details class="rpn-fault" anvil:dom-node="wires_part"><summary>Every wire</summary><table class="rpn-table"><tbody anvil:dom-node="wires"></tbody></table></details>
             </div>
           </div>
           <div>
@@ -40,6 +45,7 @@
             </div>
           </div>
         </div>
+        <p class="small"><anvil-component type="Button" name="report_button" prop:text="Report this build sheet" prop:role='["btn", "btn-ghost", "btn-sm"]'></anvil-component></p>
       </div>
     </div>
   </anvil-block>

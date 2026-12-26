@@ -1,0 +1,20 @@
+<anvil-form layout="Robo_Presence.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rpn-page" anvil:dom-node="page">
+      <p class="rpn-noprint"><a href="#class"><i class="ic ic-back"></i> Robots in class</a></p>
+      <div class="rpn-top"><h1 anvil:dom-node="title"></h1><p anvil:dom-node="aim"></p><p class="rpn-noprint" anvil:dom-node="others"></p></div>
+      <div class="rpn-say" anvil:dom-node="locked"><p>The timed plan, the student tasks and the example program of this lesson are part of the Class Pack.</p><p class="rpn-gap"><button type="button" class="ui-btn primary" data-do="buy">See the Class Pack</button></p></div>
+      <div anvil:dom-node="full">
+        <button type="button" class="ui-btn rpn-noprint" data-do="print"><i class="ic ic-print"></i>Print the plan</button>
+        <h2>You need</h2><div anvil:dom-node="needs"></div>
+        <h2>Minute by minute</h2><table class="rpn-table"><tbody anvil:dom-node="plan"></tbody></table>
+        <div class="rpn-two">
+          <div><h2>Tasks on the teams' page</h2><ol class="rpn-list" anvil:dom-node="tasks"></ol></div>
+          <div><h2>Example program</h2><pre class="rpn-out" tabindex="0" anvil:dom-node="code"></pre></div>
+        </div>
+        <h2>Did they get it?</h2><p anvil:dom-node="check"></p>
+        <h2>Safety</h2><p class="rpn-say" anvil:dom-node="safety"></p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

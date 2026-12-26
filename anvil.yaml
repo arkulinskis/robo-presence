@@ -726,7 +726,7 @@ name: Add a Robot
 native_deps:
   head_html: |
     <link rel="stylesheet" href="_/theme/nd.css?v=5bbedab50d">
-    <link rel="stylesheet" href="_/theme/rp-nd.css?v=fe23e67dec">
+    <link rel="stylesheet" href="_/theme/rp-nd.css?v=9aeea19e62">
     <script defer src="_/theme/nd-stage.js?v=e8e42a9000"></script>
     <script src="_/theme/legal-kit.js?v=bc0495bc75"></script>
     <!-- seo:start (APP_MAKER/seo: edit seo/apps/robopresence.json and run seo.py, not here) -->
@@ -788,7 +788,7 @@ native_deps:
     <link rel="stylesheet" href="_/theme/app.css?v=317ad0904e">
     <script src="_/theme/app-kit.js?v=c4a0a3b6a0"></script>
     <script src="_/theme/rp-kit.js?v=fbd9a10363"></script>
-    <script src="_/theme/rp-core.js?v=3242cc2bf6"></script>
+    <script src="_/theme/rp-core.js?v=307eb48a23"></script>
     <script src="_/theme/rp-sim.js?v=7708a32573"></script>
     <script src="_/theme/rp-link.js?v=40521ea469"></script>
     <script src="_/theme/rp-builder.js?v=58e4a9146d"></script>
@@ -797,6 +797,7 @@ native_deps:
     <script src="_/theme/rp-world.js?v=cf1a081805"></script>
     <script src="_/theme/rp-code.js?v=8483ab12f4"></script>
     <script src="_/theme/rp-nd.js?v=2d5011fb06"></script>
+    <script src="_/theme/rp-lab.js?v=dfb97d38fd"></script>
 package_name: Robo_Presence
 runtime_options:
   client_version: '3'

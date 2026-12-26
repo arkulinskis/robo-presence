@@ -1,0 +1,53 @@
+<anvil-form layout="Robo_Presence.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rpn-page" anvil:dom-node="page">
+      <div class="rpn-top">
+        <h1>Program your robot</h1>
+        <p>Put blocks together or write Python. Both show the same program. Press Run and watch it in the simulator. The same text runs on your own robot.</p>
+      </div>
+      <p class="rpn-say" anvil:dom-node="problem"></p>
+      <div class="rpn-row">
+        <label class="rpn-row" anvil:dom-node="where_part"><b>Run it on</b> <select class="rpn-in mid" data-do="where" anvil:dom-node="where" aria-label="Run it on"></select></label>
+        <span class="rpn-row" anvil:dom-node="starters" role="group" aria-label="Start with an example"></span>
+      </div>
+      <div class="rpn-lab rpn-gap">
+        <div>
+          <div anvil:dom-node="editor"></div>
+          <div class="rpn-row rpn-gap" anvil:dom-node="save_part">
+            <input class="rpn-in mid" anvil:dom-node="name" maxlength="40" placeholder="Name of the program" aria-label="Name of the program" autocomplete="off">
+            <button type="button" class="ui-btn primary" data-do="save">Save</button>
+            <button type="button" class="ui-btn" data-do="copy">Save as new</button>
+            <select class="rpn-in mid" data-do="open" anvil:dom-node="programs" aria-label="Open a saved program"></select>
+            <button type="button" class="ui-btn ghost" data-do="delete" anvil:dom-node="delete">Delete</button>
+          </div>
+          <p anvil:dom-node="guest_part">This browser remembers what you wrote. <a href="#auth/signup">Make a free account</a> to save programs and run them on a robot.</p>
+        </div>
+        <div class="rpn-lab-see" anvil:dom-node="screen"></div>
+      </div>
+      <div anvil:dom-node="robot_part">
+        <h2>On the real robot</h2>
+        <div class="rpn-two">
+          <ul class="rpn-list">
+            <li>It drives at the slowest gear, whatever the program says, for three minutes at most.</li>
+            <li>Something closer than 25 cm ahead stops the whole program. The robot also stops by itself half a second after the last command.</li>
+            <li>STOP, Space or leaving this window stops it. House rules and a privacy pause count here too.</li>
+            <li>The wheels have no counters. The robot only knows how long a motor ran, so distances drift, more with an empty battery or on carpet.</li>
+          </ul>
+          <div>
+            <h3>Measure it once</h3>
+            <p anvil:dom-node="calib_say"></p>
+            <p>Put a tape measure on the floor. Each button runs the motors for two seconds.</p>
+            <div class="rpn-row"><button type="button" class="ui-btn" data-do="cal_forward">Drive 2 seconds</button><button type="button" class="ui-btn" data-do="cal_turn">Turn 2 seconds</button></div>
+            <div class="rpn-row rpn-gap">
+              <label>It drove <input class="rpn-in short" data-f="cm" inputmode="decimal"> cm</label>
+              <label>It turned <input class="rpn-in short" data-f="deg" inputmode="decimal"> degrees</label>
+              <button type="button" class="ui-btn primary" data-do="cal_save">Save both</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <h2>What a program can and can't do</h2>
+      <p>It runs inside this browser, in a closed box: no internet, no files, no account. It knows the words in the list and nothing else, so <code>import</code> doesn't work. If it thinks for more than four seconds without moving, it's stopped.</p>
+    </div>
+  </anvil-block>
+</anvil-form>

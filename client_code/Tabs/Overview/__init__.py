@@ -1,7 +1,7 @@
 from anvil import *
 
 from ._anvil_designer import OverviewTemplate
-from ... import router, rp, state
+from ... import dom, router, rp, state
 
 
 class Overview(OverviewTemplate):
@@ -15,6 +15,11 @@ class Overview(OverviewTemplate):
         state.set_control_attr(self.name_box, "aria-label", "Name")
         state.set_control_attr(self.notes_box, "maxlength", 500)
         state.set_control_attr(self.notes_box, "aria-label", "Notes")
+        self.currency_drop.items = ["USD", "CAD", "EUR", "GBP", "AUD"]
+        state.set_control_attr(self.changes_box, "maxlength", 600)
+        state.set_control_attr(self.cost_box, "inputmode", "numeric")
+        self._pics_for = None
+        dom.actions(self.dom_nodes["photos"], self._photo_do)
         state.set_control_attr(self.story_box, "maxlength", 1200)
         state.set_control_attr(self.story_box, "aria-label", "Your story")
 
@@ -49,6 +54,13 @@ class Overview(OverviewTemplate):
             sheet = R.get("sheet") or {}
             self.sheet_public.checked = bool(sheet.get("public"))
             self.story_box.text = sheet.get("story") or ""
+            self.changes_box.text = sheet.get("changes") or ""
+            self.cost_box.text = "" if sheet.get("cost") is None else str(sheet["cost"])
+            self.currency_drop.selected_value = sheet.get("currency") or "USD"
+            if self._pics_for != R["id"]:
+                self._pics_for = R["id"]
+                w = state.call_quiet("workshop_get", R["id"])
+                self._photos((w or {}).get("workshop"))
             self.sheet_badge.text = "Public" if sheet.get("public") else "Private"
             self.sheet_badge.role = ["badge", "badge-brand"] if sheet.get("public") else ["badge"]
             self.sheet_link.visible = bool(sheet.get("public"))
@@ -57,11 +69,38 @@ class Overview(OverviewTemplate):
     @handle("sheet_button", "click")
     def sheet_button_click(self, **event_args):
         R = self.page.R
-        d = state.call("sheet_save", R["id"], bool(self.sheet_public.checked), self.story_box.text or "")
+        d = state.call("sheet_save", R["id"], bool(self.sheet_public.checked), self.story_box.text or "",
+                       {"cost": (self.cost_box.text or "").strip(), "currency": self.currency_drop.selected_value, "changes": self.changes_box.text or ""})
         if d:
             self.page.set_robot(d["robot"])
             state.toast("Build sheet is public: anyone with the link can see the parts." if self.sheet_public.checked
                         else "Build sheet is private.", "ok")
+
+    # ---- photos of the build sheet: only the owner sees one until an admin approved it
+    def _photos(self, w):
+        pics = (w or {}).get("sheet_photos") or []
+        words = {"approved": "public", "pending": "waits for approval", "hidden": "not public"}
+        dom.put(self.dom_nodes["photos"], "<p><b>Photos</b>, without people or house numbers. Someone looks at each one before it's public.</p>" + "".join(
+            '<p class="rpn-row">Photo %d: %s <button type="button" class="ui-btn ghost sm" data-do="drop" data-id="%s" aria-label="Delete photo %d">Delete</button></p>' % (
+                i + 1, words.get(p["status"], ""), dom.esc(p["id"]), i + 1) for i, p in enumerate(pics))
+            + '<button type="button" class="ui-btn" data-do="add"><i class="ic ic-image"></i>Add a photo</button>')
+
+    def _photo_do(self, what, ident, el):
+        if what == "drop":
+            d = state.call("photo_delete", ident)
+            if d:
+                self._photos(d["workshop"])
+        elif what == "add":
+            rp.RP.pickPhoto(self._photo_picked)
+
+    def _photo_picked(self, data, error):
+        if error:
+            state.toast(error, "error")
+            return
+        d = state.call("photo_add", self.page.R["id"], "sheet", data)
+        if d:
+            self._photos(d["workshop"])
+            state.toast("Added. It appears on the build sheet once it's approved.", "ok")
 
     def show_gauges(self, R):
         sensors = rp.split(R.get("manifest"))["sensors"]

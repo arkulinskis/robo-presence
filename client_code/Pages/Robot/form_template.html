@@ -8,8 +8,8 @@
         <p><a href="#garage">Back to the garage</a></p>
       </div>
       <div anvil:name="main">
-        <div class="ui-card rb-hero rp-plate">
-          <div class="art"><anvil-component type="Robo_Presence.Components.RobotArt" name="art" prop:pan="14" prop:tilt="6"></anvil-component></div>
+        <div class="rb-hero rpn-rhero">
+          <div class="rpn-robot" anvil:dom-node="model" role="img" aria-label="Drawing of this robot with its parts. Drag to turn it."><div class="rpn-flat"><anvil-component type="Robo_Presence.Components.RobotArt" name="art" prop:pan="14" prop:tilt="6"></anvil-component></div></div>
           <div>
             <div class="ui-row rb-badges">
               <anvil-component type="Robo_Presence.Components.Lamp" name="lamp"></anvil-component>
@@ -31,12 +31,14 @@
           <a href="#robot" anvil:name="tab_overview"><i class="ic ic-robot"></i>Overview</a>
           <a href="#robot" anvil:name="tab_parts"><i class="ic ic-wrench"></i>Parts</a>
           <a href="#robot" anvil:name="tab_install"><i class="ic ic-terminal"></i>Install</a>
+          <a href="#robot" anvil:name="tab_workshop"><i class="ic ic-check"></i>Workshop</a>
           <a href="#robot" anvil:name="tab_sharing"><i class="ic ic-users"></i>Sharing</a>
           <a href="#robot" anvil:name="tab_log"><i class="ic ic-clock"></i>Log</a>
         </nav>
         <anvil-component type="Robo_Presence.Tabs.Overview" name="overview" prop:visible="false"></anvil-component>
         <anvil-component type="Robo_Presence.Tabs.Parts" name="parts" prop:visible="false"></anvil-component>
         <anvil-component type="Robo_Presence.Tabs.Install" name="install" prop:visible="false"></anvil-component>
+        <anvil-component type="Robo_Presence.Tabs.Workshop" name="workshop" prop:visible="false"></anvil-component>
         <anvil-component type="Robo_Presence.Tabs.Sharing" name="sharing" prop:visible="false"></anvil-component>
         <anvil-component type="Robo_Presence.Tabs.Log" name="log" prop:visible="false"></anvil-component>
       </div>

@@ -5,6 +5,7 @@
       <nav class="ui-tabs">
         <a href="#admin/overview" anvil:name="tab_overview"><i class="ic ic-grid"></i>Overview</a>
         <a href="#admin/robots" anvil:name="tab_robots"><i class="ic ic-robot"></i>Robots</a>
+        <a href="#admin/workshop" anvil:name="tab_workshop"><i class="ic ic-check"></i>Workshop</a>
         <a href="#admin/network" anvil:name="tab_network"><i class="ic ic-signal"></i>Network</a>
         <a href="#admin/feedback" anvil:name="tab_feedback"><i class="ic ic-inbox"></i>Feedback</a>
         <a href="#admin/users" anvil:name="tab_users"><i class="ic ic-users"></i>Users</a>
@@ -21,6 +22,7 @@
           <a class="ui-card ui-stat ad-stat" href="#admin/feedback"><anvil-component type="Label" name="s_feedback" prop:role='["stat-num"]'></anvil-component><span>new feedback</span></a>
         </div>
         <anvil-component type="Label" name="demo_line" prop:role='["fine-print", "ad-demo-line"]'></anvil-component>
+        <anvil-component type="Button" name="lifetime_button" prop:text="Lifetime sales (Class Pack)" prop:role='["btn"]'></anvil-component>
       </div>
 
       <div anvil:name="robots_part">
@@ -31,6 +33,13 @@
         </div>
         <div class="ui-empty" anvil:name="no_robots"><i class="ic ic-robot"></i><h2>No robots yet</h2></div>
       </div>
+
+      <div anvil:name="workshop_part"><div class="rpn-page rpn-tab" anvil:dom-node="workshop">
+        <h2>Photos waiting</h2><p>Approve a photo only if no person, address or licence plate is in it.</p><div anvil:dom-node="w_photos"></div>
+        <h2>Test logs sent in</h2><p>Read all seven days. Confirm only what sounds like a real robot: this puts "Built and tested" on the public reference page.</p><div anvil:dom-node="w_sent"></div>
+        <h2>Reported build sheets</h2><div anvil:dom-node="w_reported"></div>
+        <h2>Times on this week's course</h2><div anvil:dom-node="w_course"></div>
+      </div></div>
 
       <div anvil:name="network_part">
         <div class="ui-card ui-stack ad-net">

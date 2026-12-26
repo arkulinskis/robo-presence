@@ -1,0 +1,30 @@
+<anvil-form layout="Robo_Presence.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rpn-page" anvil:dom-node="page">
+      <div anvil:dom-node="missing"><div class="rpn-top"><h1>Patrol</h1><p>Only the robot's owner can plan or start a patrol.</p><a class="ui-btn primary" href="#garage">Back to the garage</a></div></div>
+      <div anvil:dom-node="main">
+        <p><a href="#garage" anvil:dom-node="back"><i class="ic ic-back"></i> Back to the robot</a></p>
+        <div class="rpn-top"><h1 anvil:dom-node="title"></h1>
+          <p>A round of short moves with pictures on the way. Try it in the simulator first. You start it and you stay with it: nothing here runs by the clock or without you.</p></div>
+        <div class="rpn-lab">
+          <div>
+            <div class="rpn-row"><select class="rpn-in mid" data-do="open" anvil:dom-node="routes" aria-label="Saved patrols"></select></div>
+            <ol class="rpn-steps rpn-gap" anvil:dom-node="steps"></ol>
+            <div class="rpn-pal-row rpn-gap" role="group" aria-label="Add a step" anvil:dom-node="add"></div>
+            <div class="rpn-row rpn-gap"><input class="rpn-in mid" anvil:dom-node="name" maxlength="40" placeholder="Kitchen round" aria-label="Name of the patrol" autocomplete="off"><button type="button" class="ui-btn primary" data-do="save">Save</button><button type="button" class="ui-btn ghost" data-do="delete" anvil:dom-node="delete">Delete</button></div>
+          </div>
+          <div class="rpn-lab-see">
+            <div class="rpn-row"><button type="button" class="ui-btn" data-do="to_real" anvil:dom-node="to_real">Use the real robot</button><button type="button" class="ui-btn" data-do="to_sim" anvil:dom-node="to_sim">Back to the simulator</button></div>
+            <ul class="rpn-state" anvil:dom-node="need"></ul>
+            <div class="rpn-gap" anvil:dom-node="screen"></div>
+          </div>
+        </div>
+        <h2>How exact is it?</h2>
+        <div class="rpn-two">
+          <ul class="rpn-list"><li>In the simulator: to the millimetre.</li><li>On the real robot: roughly. Its wheels don't count their turns, so the robot only knows time. After five or six moves it can be half a metre off.</li><li>Keep rounds short, and start each one from the same tape mark.</li></ul>
+          <ul class="rpn-list"><li>It stops at anything closer than 25 cm, when its distance sensor goes quiet, when you press STOP and when you leave this window.</li><li>A privacy pause or closed visiting hours stop it too, also while it drives.</li><li>Pictures stay in this tab. Close it and they're gone. Press Save under a picture to keep it on your device.</li></ul>
+        </div>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -80,14 +80,14 @@
   try {
     // ---- signed out
     await open('#landing', /Drive it from anywhere/);
-    if (!$('.lp-hart .rp-art')) bad.push('#landing: no robot picture in the hero');
+    if (!$('.rpn-bench .rpn-chip')) bad.push('#landing: no workbench in the hero');
     if (!$('[data-prepsto-open]') || !/arkvital\.com/.test(document.body.innerText) || !/addanapp\.com/.test(document.body.innerText)) bad.push('footer links missing');
     await open('#guide', /From parts bin to driving/);
     await open('#guide/arduino', /Arduino/);
     await open('#drive', /STOP/, { root: '.dv-page', wait: 2500 });
     if (!$('.ck video, .ck canvas')) bad.push('#drive: no simulator picture');
     await open('#check', /Check my connection/);
-    await open('#builds', /Robot builds/, { wait: 1500 });
+    await open('#builds', /Robot gallery/, { wait: 1500 });
     const build = $$('.gr-card').map((a) => a.getAttribute('href')).filter((h) => h && h.indexOf('#build/') === 0)[0];
     if (build) {
       await open(build, /What the pilot gets/);

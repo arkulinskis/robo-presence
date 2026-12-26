@@ -1,0 +1,37 @@
+<div class="rb-tab rpn-page rpn-tab" anvil:dom-node="tab">
+  <div class="rpn-row">
+    <a class="ui-btn" href="#code" anvil:dom-node="code_link"><i class="ic ic-terminal"></i>Program it</a>
+    <a class="ui-btn" href="#garage" anvil:dom-node="patrol_link"><i class="ic ic-snapshot"></i>Patrol with pictures</a>
+    <a class="ui-btn" href="#faults" anvil:dom-node="faults_link"><i class="ic ic-search"></i>Fault finder</a>
+    <a class="ui-btn" href="#swaps">Swap a part</a>
+  </div>
+  <div class="rpn-two rpn-gap">
+    <div>
+      <div anvil:dom-node="wiring_part">
+        <h2>Wiring, one step at a time</h2>
+        <p>Battery out while you work. Tick what is done. <b anvil:dom-node="wired"></b></p>
+        <div anvil:dom-node="steps"></div>
+      </div>
+      <div anvil:dom-node="phone_part"><h2>Nothing to wire</h2><p>This robot is a phone or laptop. It has no pins, so there are no wiring steps.</p></div>
+    </div>
+    <div>
+      <h2>What the software can tell</h2>
+      <ul class="rpn-state" anvil:dom-node="checks"></ul>
+      <p anvil:dom-node="calib"></p>
+      <button type="button" class="ui-btn" data-do="again"><i class="ic ic-refresh"></i>Check again</button>
+      <h2>Test log</h2>
+      <p>Drive it on seven different days and write down what happened. After you send it in and somebody has read it, your build gets the public tested mark on the <a href="#reference">reference page</a>, with this log and your name.</p>
+      <p><b anvil:dom-node="log_say"></b></p>
+      <div class="rpn-row"><button type="button" class="ui-btn primary" data-do="add_day">Write down a day</button><button type="button" class="ui-btn primary" data-do="send" anvil:dom-node="send">Send in the log</button></div>
+      <div class="rpn-say rpn-gap" anvil:dom-node="day_part">
+        <div class="rpn-row"><label class="rpn-field">Day<input type="date" class="rpn-in" anvil:dom-node="day"></label><label class="rpn-field">Minutes driven<input class="rpn-in short" inputmode="numeric" anvil:dom-node="minutes"></label></div>
+        <label class="rpn-field">What went wrong? <span>Empty if nothing did.</span><textarea class="rpn-in" maxlength="400" anvil:dom-node="fault"></textarea></label>
+        <label class="rpn-field">What fixed it?<textarea class="rpn-in" maxlength="400" anvil:dom-node="fix"></textarea></label>
+        <label class="rpn-field">Anything else <span>battery, floor, noise</span><textarea class="rpn-in" maxlength="400" anvil:dom-node="note"></textarea></label>
+        <div class="rpn-row"><button type="button" class="ui-btn primary" data-do="save_day">Save the day</button><button type="button" class="ui-btn ghost" data-do="cancel_day">Cancel</button></div>
+      </div>
+      <div class="rpn-gap" anvil:dom-node="log"></div>
+      <p>Photos lose their place and time before they leave this browser. Leave people and house numbers out of the picture.</p>
+    </div>
+  </div>
+</div>

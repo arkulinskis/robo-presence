@@ -1,0 +1,29 @@
+<anvil-form layout="Robo_Presence.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rpn-page" anvil:dom-node="page">
+      <div anvil:dom-node="gone_part">
+        <div class="rpn-top"><h1>Your team</h1><p anvil:dom-node="gone_say"></p><a class="ui-btn primary" href="#join">Join with a code</a></div>
+      </div>
+      <div anvil:dom-node="team_part">
+        <div class="rpn-say bad" anvil:dom-node="stopped" role="alert"><p><b>Your teacher stopped everything.</b> Hands off the keys and look up, please.</p></div>
+        <div class="rpn-two rpn-gap">
+          <div class="rpn-top"><h1 anvil:dom-node="team"></h1><p anvil:dom-node="klass"></p>
+            <h2 anvil:dom-node="lesson"></h2><p anvil:dom-node="aim"></p><p class="rpn-say" anvil:dom-node="safety"></p></div>
+          <div><h2>Your tasks</h2><div anvil:dom-node="tasks"></div>
+            <p>Need the maze? <a href="#course">This week's course</a></p></div>
+        </div>
+        <div class="rpn-lab rpn-gap">
+          <div>
+            <div anvil:dom-node="editor"></div>
+            <div class="rpn-row rpn-gap"><button type="button" class="ui-btn primary" data-do="hand_in">Show it to the teacher</button><button type="button" class="ui-btn" data-do="example">Load the lesson's example</button></div>
+          </div>
+          <div class="rpn-lab-see">
+            <div class="rpn-say" anvil:dom-node="robot_part"><p anvil:dom-node="robot_say"></p><div class="rpn-row rpn-gap"><button type="button" class="ui-btn primary" data-do="to_robot" anvil:dom-node="to_robot">Use the real robot</button><button type="button" class="ui-btn" data-do="to_sim" anvil:dom-node="to_sim">Back to the simulator</button></div></div>
+            <div anvil:dom-node="screen"></div>
+          </div>
+        </div>
+        <p class="rpn-gap"><button type="button" class="ui-btn ghost" data-do="leave">Leave the team</button></p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

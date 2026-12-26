@@ -5,19 +5,21 @@ from anvil.js import window
 from ._anvil_designer import RobotTemplate
 from ... import router, rp, state
 
-TABS = ["overview", "parts", "install", "sharing", "log"]
-OWNER_ONLY = ("install", "sharing")
+TABS = ["overview", "parts", "install", "workshop", "sharing", "log"]
+OWNER_ONLY = ("install", "workshop", "sharing")
 
 
 class Robot(RobotTemplate):
-    """#robot/<id>/<tab> (Operate): one robot. The hero (picture, status, parts chips, Drive) and five tabs, each its
-    own Form in client_code/Tabs: overview, parts (the builder), install, sharing, log. Owners edit; pilots and viewers
+    """#robot/<id>/<tab> (Operate): one robot. The hero (picture, status, parts chips, Drive) and six tabs, each its
+    own Form in client_code/Tabs: overview, parts (the builder), install, workshop, sharing, log. Owners edit; pilots and viewers
     see status and drive; showroom robots are read-only. While open it polls robot_status every 3 s (the lamp, the
     gauges, and "is it online yet?" on the Install tab)."""
 
     def __init__(self, args=(), **properties):
         super().__init__(**properties)
         self.R = rp.loose(None)
+        self._model = rp.loose(None)
+        self._model_key = ""
         self.waiting = False
         self._poll = None
         self.tab = args[1] if len(args) > 1 and args[1] in TABS else "overview"
@@ -42,7 +44,7 @@ class Robot(RobotTemplate):
         return bool(self.R and self.R.get("role") == "owner")
 
     def tabs(self):
-        return {"overview": self.overview, "parts": self.parts, "install": self.install, "sharing": self.sharing, "log": self.log}
+        return {"overview": self.overview, "parts": self.parts, "install": self.install, "workshop": self.workshop, "sharing": self.sharing, "log": self.log}
 
     def set_robot(self, robot):
         """After an action: the server's fresh robot, redrawn."""
@@ -52,7 +54,7 @@ class Robot(RobotTemplate):
     def draw(self):
         self.draw_hero()
         R, tabs = self.R, self.tabs()
-        links = {"overview": self.tab_overview, "parts": self.tab_parts, "install": self.tab_install,
+        links = {"overview": self.tab_overview, "parts": self.tab_parts, "install": self.tab_install, "workshop": self.tab_workshop,
                  "sharing": self.tab_sharing, "log": self.tab_log}
         for name in TABS:
             links[name].visible = self.owner() or name not in OWNER_ONLY
@@ -65,8 +67,8 @@ class Robot(RobotTemplate):
 
     def draw_hero(self):
         R = self.R
-        demo, online = bool(R.get("demo")), bool(R.get("online"))
-        self.art.show_robot(R.get("color"), eyes_on=online or demo, pan=14, tilt=6)
+        demo = bool(R.get("demo"))
+        self._draw_model()
         self.lamp.show_robot(R)
         self.board_badge.text = rp.BOARDS.get(R.get("board"), "Robot")
         self.role_badge.visible = R.get("role") not in ("owner", "demo") and not demo
@@ -86,6 +88,20 @@ class Robot(RobotTemplate):
         state.set_attr(self.sim_link, "href", router.href("drive", "sim", R["id"]))
         self.bot_link.visible = self.owner()
         state.set_attr(self.bot_link, "href", router.href("bot", R["id"]))
+
+    def _draw_model(self):
+        """The robot's own parts on the 3D model (rp-nd.js); the flat drawing stays underneath for browsers without WebGL."""
+        R = self.R
+        self.art.show_robot(R.get("color"), eyes_on=True, pan=14, tilt=6)
+        m = R.get("manifest") or {}
+        cfg = R.get("config") or {"board": R.get("board"), "parts": (m.get("controls") or []) + (m.get("sensors") or [])}
+        parts = rp.js_value(cfg)
+        key = str(window.JSON.stringify(rp.RP.modelParts(parts, R.get("color"))))
+        if key != self._model_key:
+            if self._model is not None:
+                self._model.stop()
+            self._model_key = key
+            self._model = rp.RP.robotView(self.dom_nodes["model"], parts, R.get("color"))
 
     def drive_click(self, event):
         R = self.R
@@ -122,4 +138,7 @@ class Robot(RobotTemplate):
         if self._poll is not None:
             window.clearInterval(self._poll)
             self._poll = None
+        if self._model is not None:
+            self._model.stop()
+            self._model = None
         self.parts.leave()

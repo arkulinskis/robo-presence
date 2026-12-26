@@ -1,0 +1,78 @@
+<anvil-form layout="Robo_Presence.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rpn-page" anvil:dom-node="page">
+      <div anvil:dom-node="one_part">
+        <p class="rpn-noprint"><a href="#class"><i class="ic ic-back"></i> All classes</a></p>
+        <div class="rpn-row"><h1 class="rpn-h1" anvil:dom-node="title"></h1></div>
+        <p class="rpn-say" anvil:dom-node="ended_part">This class has ended. No team, pass or link works any more. The marks are only visible to you.</p>
+        <div class="rpn-two rpn-noprint">
+          <div anvil:dom-node="join_part">
+            <p>Teams open <b>addarobot.com/#join</b> and type this code. They choose a made-up team name: no account, no email, no real names.</p>
+            <div class="rpn-row"><span class="rpn-code" anvil:dom-node="code"></span><button type="button" class="ui-btn" data-do="copy"><i class="ic ic-link"></i>Copy the link</button></div>
+          </div>
+          <div>
+            <div class="rpn-row">
+              <button type="button" class="ui-btn rpn-red rpn-big" data-do="stop" anvil:dom-node="stop_button">Stop all robots</button>
+              <button type="button" class="ui-btn primary rpn-big" data-do="free" anvil:dom-node="free_button">Let them drive again</button>
+            </div>
+            <div class="rpn-gap" anvil:dom-node="stop_say" role="status"></div>
+            <p>This stops every robot of yours and every team's simulator. It goes through the internet, so it doesn't replace the switch on the robot.</p>
+          </div>
+        </div>
+        <div class="rpn-noprint">
+          <h2>Lesson</h2>
+          <div class="rpn-row"><div class="rpn-seg" role="group" aria-label="Lesson for the class" anvil:dom-node="lesson"></div><a class="ui-btn" href="#lesson/1" anvil:dom-node="lesson_link">Open the lesson plan</a></div>
+          <h2 anvil:dom-node="teams_title">Teams</h2>
+          <div anvil:dom-node="teams"></div>
+        </div>
+        <div anvil:dom-node="marks_part">
+          <h2>Marking sheet</h2>
+          <p anvil:dom-node="marks_buy">0 to 4 points for planning, program, finding faults, safety and teamwork, with a note per team. It's part of the Class Pack. <button type="button" class="ui-btn sm" data-do="buy">See the Class Pack</button></p>
+          <div class="rpn-scroll" anvil:dom-node="marks_table"><table class="rpn-table rpn-marks"><tbody anvil:dom-node="marks"></tbody></table></div>
+          <button type="button" class="ui-btn rpn-noprint rpn-gap" data-do="print" anvil:dom-node="print_marks"><i class="ic ic-print"></i>Print the sheet</button>
+        </div>
+        <div class="rpn-row rpn-noprint rpn-gap">
+          <button type="button" class="ui-btn" data-do="end" anvil:dom-node="end_button">End this class</button>
+          <button type="button" class="ui-btn" data-do="delete" anvil:dom-node="delete_button"><i class="ic ic-trash"></i>Delete everything about it</button>
+        </div>
+      </div>
+
+      <div anvil:dom-node="list_part">
+        <div class="rpn-two">
+          <div class="rpn-top">
+            <h1>Robots in class</h1>
+            <p>Four lessons for 24 students in 8 teams of three. They join with a code, no accounts. You see every team on one page and stop every robot with one button.</p>
+            <p>Lesson 1 needs no robot at all, only one device per team.</p>
+          </div>
+          <div>
+            <div anvil:dom-node="guest_part">
+              <h2>Start with lesson 1, free</h2>
+              <p>One class, two teams and the first lesson cost nothing.</p>
+              <a class="ui-btn primary" href="#auth/signup">Make a teacher account</a>
+              <p><a href="#join">I'm a student and I have a code</a></p>
+            </div>
+            <div anvil:dom-node="mine_part">
+              <h2>Your classes</h2>
+              <p anvil:dom-node="mine_say"></p>
+              <ul class="rpn-list" anvil:dom-node="classes"></ul>
+              <div class="rpn-row rpn-gap"><input class="rpn-in mid" anvil:dom-node="name" maxlength="40" placeholder="Robotics 7B" aria-label="Name of the new class" autocomplete="off" data-enter="create"><button type="button" class="ui-btn primary" data-do="create">Make a class</button></div>
+              <p><a href="#join">Join a class as a team</a></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div anvil:dom-node="about_part">
+        <div class="rpn-two">
+          <div><h2>The lessons</h2><ol class="rpn-list" anvil:dom-node="lessons"></ol><p>These lessons were written for ages 11 and up. They haven't been tried with a real class yet: tell us what broke.</p></div>
+          <div><h2>What you mark</h2><ul class="rpn-list" anvil:dom-node="marks_about"></ul></div>
+        </div>
+        <div class="rpn-say" anvil:dom-node="buy_part"><p><b anvil:dom-node="price"></b> Twelve teams, five classes at a time, lessons 2 to 4 and the marking sheet. No subscription.</p><p class="rpn-gap"><button type="button" class="ui-btn primary" data-do="buy">Get the Class Pack</button></p></div>
+        <h2>Parts for 24 students</h2>
+        <p>Eight robots, one for each team of three. Half of it is enough when two teams share a robot.</p>
+        <div class="rpn-scroll"><table class="rpn-table rpn-stackt"><thead><tr><th>How many</th><th>What</th><th>Price and note</th></tr></thead><tbody anvil:dom-node="shopping"></tbody></table></div>
+        <h2>What we keep about students</h2>
+        <ul class="rpn-list"><li>A made-up team name, the ticked tasks and the program they hand in. Nothing else: no name, no email, no picture.</li><li>Pictures from the simulator or a robot stay in the team's browser and are gone when the tab closes.</li><li>When you end the class, every team page and every robot pass stops. Delete the class and the team names, tasks and marks are gone too.</li></ul>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

@@ -1,0 +1,15 @@
+<anvil-form layout="Robo_Presence.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rpn-page" anvil:dom-node="page">
+      <div class="rpn-top"><h1>Join your class</h1>
+        <p>Your teacher has a code of six letters and numbers. Choose a team name you make up. Please don't use your real names.</p></div>
+      <div class="ui-narrow" style="margin:0">
+        <label class="rpn-field">Class code<anvil-component type="TextBox" name="code_box" prop:placeholder="ABC234"></anvil-component></label>
+        <anvil-component type="Label" name="klass_label"></anvil-component>
+        <label class="rpn-field">Team name<anvil-component type="TextBox" name="name_box" prop:placeholder="Green Bolts"></anvil-component></label>
+        <anvil-component type="Button" name="join_button" prop:text="Join" prop:role='["btn", "btn-primary", "btn-lg"]'></anvil-component>
+        <p class="rpn-gap" anvil:name="old_part">This browser already belongs to a team. <a href="#team">Go back to your team</a></p>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

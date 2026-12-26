@@ -3,7 +3,7 @@ import anvil.server
 from anvil.js import window
 
 from ._anvil_designer import BuildTemplate
-from ... import router, rp, state
+from ... import dom, router, rp, state
 
 
 class Build(BuildTemplate):
@@ -37,7 +37,15 @@ class Build(BuildTemplate):
         self.gets_panel.items = rp.pilot_gets(B.get("manifest"))
         self.facts_panel.items = [{"k": "Brain", "v": B.get("board_label") or "Raspberry Pi"},
                                   {"k": "Camera", "v": B.get("camera") or ""},
-                                  {"k": "Parts", "v": str(B.get("parts") or 0)}]
+                                  {"k": "Parts", "v": str(B.get("parts") or 0)}] + ([{"k": "Cost, about", "v": B["cost"]}] if B.get("cost") else [])
+        n = self.dom_nodes
+        dom.show(n["tested"], bool(B.get("tested")))
+        dom.put(n["photos"], "".join('<img src="%s" alt="%s, photo %d" loading="lazy">' % (dom.esc(u), dom.esc(B["name"]), i + 1) for i, u in enumerate(B.get("photos") or [])))
+        dom.show(n["photos"], bool(B.get("photos")))
+        dom.put(n["changes"], "<h2>What the maker would do differently</h2><p>%s</p>" % dom.lines(B["changes"]) if B.get("changes") else "")
+        dom.put(n["wires"], "".join('<tr><td><b>%s</b></td><td>%s</td><td class="rpn-pin">%s</td></tr>' % (dom.esc(w["label"]), dom.esc(w["wire"]), dom.esc(w["to"])) for w in B.get("wires") or []))
+        dom.show(n["wires_part"], bool(B.get("wires")))
+        self.report_button.visible = not B.get("mine") and not B.get("demo")
         state.set_attr(self.sim_link, "href", router.href("drive", "sim", B["id"]))
         self.clone_button.visible = not B.get("mine")
         self.mine_note.visible = bool(B.get("mine"))
@@ -55,6 +63,20 @@ class Build(BuildTemplate):
         if d:
             state.toast("%s is in your garage, with the same parts. Next: install it." % d["robot"]["name"], "ok")
             router.go("robot", d["robot"]["id"], "install")
+
+    @handle("copy_button", "click")
+    def copy_button_click(self, **event_args):
+        B = self.B
+        rp.copy("%s: %s\n" % (B["name"], B.get("board_label") or "") + "\n".join(
+            "%s\t%s\t%s" % (p.get("label") or "", p.get("driver") or "", p.get("pins") or "") for p in B.get("part_list") or []), "The parts list")
+
+    @handle("report_button", "click")
+    def report_button_click(self, **event_args):
+        box = TextArea(placeholder="A person in a photo, an address, something unsafe", height="90")
+        state.set_control_attr(box, "aria-label", "What is wrong with it?")
+        if alert(box, title="What is wrong with it?", buttons=[("Cancel", False), ("Send", True)], role="app-dialog"):
+            if state.call("build_report", self.B["id"], box.text or ""):
+                state.toast("Thank you. Somebody will look at it.", "ok")
 
     @handle("share_button", "click")
     def share_button_click(self, **event_args):

@@ -1,0 +1,45 @@
+<anvil-form layout="Robo_Presence.Layouts.Shell">
+  <anvil-block slot="content">
+    <div class="ui-wrap rpn-page" anvil:dom-node="page">
+      <div anvil:dom-node="play_part">
+        <div class="rpn-top">
+          <h1>The weekly course</h1>
+          <p>Everyone in the world gets the same maze until Sunday night. Reach the flag as fast as you can. A bump costs two seconds. <span anvil:dom-node="ends"></span></p>
+        </div>
+        <div class="rpn-row">
+          <div class="rpn-seg" role="group" aria-label="How do you drive?" anvil:dom-node="modes">
+            <button type="button" data-do="mode" data-id="hand" aria-pressed="true">I drive</button><button type="button" data-do="mode" data-id="code" aria-pressed="false">My program drives</button>
+          </div>
+          <select class="rpn-in mid" data-do="week" anvil:dom-node="weeks" aria-label="Which week"></select>
+          <button type="button" class="ui-btn" data-do="plan"><i class="ic ic-print"></i>Floor plan for a real room</button>
+        </div>
+        <div class="rpn-two wide rpn-gap">
+          <div>
+            <div anvil:dom-node="screen"></div>
+            <div class="rpn-say good rpn-gap" anvil:dom-node="finish_part">
+              <p anvil:dom-node="finish_say"></p>
+              <div class="rpn-row rpn-gap">
+                <input class="rpn-in mid" anvil:dom-node="team" maxlength="20" placeholder="Team name, no real names" aria-label="Team name" autocomplete="off" data-enter="send">
+                <button type="button" class="ui-btn primary" data-do="send">Put it on the board</button>
+              </div>
+            </div>
+            <div anvil:dom-node="editor_part"><h2>Your program</h2><div anvil:dom-node="editor"></div></div>
+          </div>
+          <div>
+            <h2 anvil:dom-node="board_title">Best times this week</h2>
+            <ol class="rpn-list rpn-board" anvil:dom-node="board"></ol>
+            <p>Your browser sends the steering, and the server drives it again. Only the server's time counts, so a made-up time can't win.</p>
+          </div>
+        </div>
+      </div>
+      <div anvil:dom-node="plan_part">
+        <p class="rpn-noprint"><a href="#course"><i class="ic ic-back"></i> Back to the course</a></p>
+        <div class="rpn-top"><h1 anvil:dom-node="plan_title">Floor plan</h1>
+          <p>Tape the squares first, 60 cm each. Then set the walls: books, boxes, or tape if your robot has no distance sensor.</p>
+          <button type="button" class="ui-btn primary rpn-noprint" data-do="print"><i class="ic ic-print"></i>Print</button></div>
+        <div anvil:dom-node="plan"></div>
+        <ol class="rpn-list"><li>One person stands at the robot's switch the whole time.</li><li>Start behind the line, front wheels on it. The clock runs until the camera is over the finish.</li><li>Each touched wall adds two seconds.</li><li>A real robot won't match the simulator: floors, batteries and wheels differ. Compare real times with real times.</li></ol>
+      </div>
+    </div>
+  </anvil-block>
+</anvil-form>

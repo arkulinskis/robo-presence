@@ -1,11 +1,12 @@
 import json
 
 from anvil import *
+from anvil.js import window
 
 from ._anvil_designer import AdminTemplate
-from ... import state
+from ... import dom, rp, state
 
-TABS = ["overview", "robots", "network", "feedback", "users", "demo"]
+TABS = ["overview", "robots", "workshop", "network", "feedback", "users", "demo"]
 
 
 class Admin(AdminTemplate):
@@ -17,14 +18,15 @@ class Admin(AdminTemplate):
         super().__init__(**properties)
         self.tab = args[0] if args and args[0] in TABS else "overview"
         self._filter = "new"
-        parts = {"overview": self.overview_part, "robots": self.robots_part, "network": self.network_part, "feedback": self.feedback_part,
+        parts = {"overview": self.overview_part, "robots": self.robots_part, "workshop": self.workshop_part, "network": self.network_part, "feedback": self.feedback_part,
                  "users": self.users_part, "demo": self.demo_part}
-        tabs = {"overview": self.tab_overview, "robots": self.tab_robots, "network": self.tab_network, "feedback": self.tab_feedback,
+        tabs = {"overview": self.tab_overview, "robots": self.tab_robots, "workshop": self.tab_workshop, "network": self.tab_network, "feedback": self.tab_feedback,
                 "users": self.tab_users, "demo": self.tab_demo}
         for name in TABS:
             parts[name].visible = name == self.tab
             tabs[name].classes["on"] = name == self.tab
         self.feedback_panel.add_event_handler("x-changed", self._feedback_changed)
+        dom.actions(self.dom_nodes["workshop"], self._w_do)
         getattr(self, "_" + self.tab)()
 
     # ---- overview
@@ -37,6 +39,53 @@ class Admin(AdminTemplate):
         self.s_robots_label.text = "robot" if d["robots"] == 1 else "robots"
         self.demo_line.text = "Demo data is %s (%d demo people). Manage it in the Demo data tab." % (
             d["demo"]["state"], d["demo"]["counts"].get("users", 0))
+
+    @handle("lifetime_button", "click")
+    def lifetime_button_click(self, **event_args):
+        from ...Dialogs.LifetimeSales import LifetimeSales
+        alert(LifetimeSales(), buttons=[], role="app-dialog", large=True)
+
+    # ---- workshop: photos to approve, test logs to confirm, reported builds, course times
+    def _workshop(self):
+        d, c = state.call("workshop_admin"), state.call("course_admin")
+        n = self.dom_nodes
+        if not d or not c:
+            return
+        none = "<p>Nothing here.</p>"
+        dom.put(n["w_photos"], "".join(
+            '<div class="rpn-row rpn-gap"><b>%s</b> by %s, %s <button type="button" class="ui-btn sm" data-do="see" data-id="%s">Look</button>'
+            '<button type="button" class="ui-btn sm" data-do="photo_yes" data-id="%s">Approve</button><button type="button" class="ui-btn sm" data-do="photo_no" data-id="%s">Keep private</button></div>' % (
+                dom.esc(p["robot"]), dom.esc(p["maker"]), "test log of %s" % dom.esc(p["day"]) if p["kind"] == "log" else "build sheet",
+                dom.esc(p["id"]), dom.esc(p["id"]), dom.esc(p["id"])) for p in d["photos"]) or none)
+        dom.put(n["w_sent"], "".join(
+            '<details class="rpn-fault"><summary>%s by %s: %d days%s</summary>%s<p class="rpn-row"><button type="button" class="ui-btn" data-do="%s" data-id="%s">%s</button></p></details>' % (
+                dom.esc(r["name"]), dom.esc(r["maker"]), r["days"], ", confirmed" if r["tested"] else "",
+                "".join('<div class="rpn-day"><b>%s</b><div><p>%d minutes. Fault: %s Fix: %s %s</p></div></div>' % (
+                    dom.esc(e["day"]), e["minutes"] or 0, dom.lines(e["fault"]) or "none.", dom.lines(e["fix"]) or "none.", dom.lines(e["note"])) for e in r["log"]),
+                "unconfirm" if r["tested"] else "confirm", dom.esc(r["id"]), "Take the mark away" if r["tested"] else "Confirm: built and tested") for r in d["sent"]) or none)
+        dom.put(n["w_reported"], "".join(
+            '<div class="rpn-gap"><p><a href="#build/%s"><b>%s</b></a> by %s%s<br>%s</p><p class="rpn-row"><button type="button" class="ui-btn sm" data-do="%s" data-id="%s">%s</button></p></div>' % (
+                dom.esc(window.encodeURIComponent(r["id"])), dom.esc(r["name"]), dom.esc(r["maker"]), " (hidden now)" if r["hidden"] else "",
+                "<br>".join(dom.esc(x) for x in r["why"]), "build_show" if r["hidden"] else "build_hide", dom.esc(r["id"]),
+                "Show it again" if r["hidden"] else "Hide it") for r in d["reported"]) or none)
+        dom.put(n["w_course"], "".join(
+            '<div class="rpn-row">%s <b>%s</b> %s <button type="button" class="ui-btn ghost sm" data-do="%s" data-id="%s">%s</button></div>' % (
+                str(rp.RP.time(r["ms"])), dom.esc(r["name"]), "(hidden)" if r["hidden"] else "", "run_show" if r["hidden"] else "run_hide", dom.esc(r["id"]),
+                "Show" if r["hidden"] else "Hide this name") for r in c["runs"]) or none)
+
+    def _w_do(self, what, ident, el):
+        if what == "see":
+            p = state.call("photo_view", ident)
+            if p:
+                alert(HtmlTemplate(html='<img class="rpn-see" alt="Photo to check" src="%s">' % dom.esc(p["src"])), title="Photo", buttons=[("Close", None)], role="app-dialog", large=True)
+            return
+        calls = {"photo_yes": ("photo_decide", True), "photo_no": ("photo_decide", False), "confirm": ("reference_confirm", True),
+                 "unconfirm": ("reference_confirm", False), "build_hide": ("build_hide", True), "build_show": ("build_hide", False),
+                 "run_hide": ("course_hide", True), "run_show": ("course_hide", False)}
+        fn, on = calls[what]
+        if state.call(fn, ident, on):
+            state.toast("Done.", "ok")
+            self._workshop()
 
     # ---- robots
     def _robots(self):

@@ -15,7 +15,8 @@
           <p class="small muted dv-note">Video and controls go straight between your browser and the robot. Nothing is recorded by Add a Robot.</p>
         </div>
       </div>
-      <a class="ui-btn primary" href="#drive" anvil:name="sim_link">Try the simulator instead</a>
+      <anvil-component type="Button" name="release_button" prop:text="Release the stop and drive" prop:role='["btn", "btn-primary", "btn-lg"]' prop:visible="false"></anvil-component>
+      <a class="ui-btn" href="#drive" anvil:name="sim_link">Try the simulator instead</a>
     </div>
   </div>
 </div>

@@ -4,6 +4,11 @@ layout_metadata:
   title: App frame
 ---
 <div class="ui ui-shell">
+  <div class="rpn-stopbar" role="region" aria-label="Robots that move" anvil:dom-node="stopbar" hidden>
+    <p role="status" anvil:dom-node="stop_text"></p>
+    <button type="button" class="rpn-sb-stop" anvil:dom-node="stop_button">Stop now <kbd>Space</kbd></button>
+    <button type="button" class="rpn-sb-free" anvil:dom-node="free_button">Let it drive again</button>
+  </div>
   <header class="ui-header">
     <div class="ui-header-in">
       <a class="ui-brand" anvil:name="brand" href="#landing" aria-label="Add a Robot home">
@@ -25,6 +30,9 @@ layout_metadata:
               <anvil-component type="Label" name="menu_email" prop:role='["menu-email"]'></anvil-component>
             </div>
             <a href="#profile"><i class="ic ic-user"></i>Your profile</a>
+            <a href="#class"><i class="ic ic-users"></i>Robots in class</a>
+            <a href="#guide"><i class="ic ic-book"></i>Build guide</a>
+            <button type="button" anvil:name="lifetime_link" anvil:on-dom:click="self.lifetime_click"><i class="ic ic-star"></i>Class Pack</button>
             <a href="#admin" anvil:name="admin_link"><i class="ic ic-shield"></i>Admin</a>
             <div class="ui-menu-block"><span class="small muted">Appearance</span>
               <div class="ui-seg" role="group" aria-label="Appearance">
@@ -56,7 +64,14 @@ layout_metadata:
       <div class="ui-footer-links">
         <a href="/about">About</a>
         <a href="#guide">Build guide</a>
+        <a href="#reference">Reference build</a>
+        <a href="#faults">Fault finder</a>
+        <a href="#swaps">Swap a part</a>
+        <a href="#builds">Robot gallery</a>
         <a href="#drive">Simulator</a>
+        <a href="#code">Code</a>
+        <a href="#course">Weekly course</a>
+        <a href="#class">For classes</a>
         <a href="https://github.com/arkulinskis/robo-presence/tree/master/robot" target="_blank" rel="noopener">Robot code</a>
         <a href="https://prepsto.com/#f/jb924jc" target="_blank" rel="noopener" data-prepsto-open>Submit feedback</a>
         <button type="button" data-lk-open="overview">Privacy &amp; Terms</button>

@@ -4,7 +4,7 @@ version, so links people shared (guest passes, robot pages) keep working.
 Links in templates are plain <a href="#garage">; code calls router.go("robot", id, "parts").
 
     PAGES[name] = (who may open it, browser-tab title)   who: None = anyone, "guest" = signed out only, "user", "admin"
-    NAV = the main menu (header + phone tab bar): (page, label, icon, who). Guests see Test drive and Guide too.
+    NAV = the main menu (header + phone tab bar): (page, label, icon, who). Guests see everything but the garage.
 New page: add it to PAGES, to _form() and (if it belongs in the menu) to NAV.
 """
 import anvil
@@ -22,12 +22,24 @@ PAGES = {
     "bot": ("user", "Robot mode"),
     "guide": (None, "Build guide"),
     "check": (None, "Connection check"),
-    "builds": (None, "Robot builds"),
+    "builds": (None, "Robot gallery"),
     "build": (None, "Build sheet"),
+    "code": (None, "Program your robot"),
+    "course": (None, "The weekly course"),
+    "class": (None, "Robots in class"),
+    "lesson": (None, "Lesson plan"),
+    "join": (None, "Join your class"),
+    "team": (None, "Your team"),
+    "patrol": ("user", "Patrol"),
+    "reference": (None, "The reference build"),
+    "faults": (None, "Fault finder"),
+    "swaps": (None, "Swap a part"),
     "profile": ("user", "Your profile"),
     "admin": ("admin", "Admin"),
 }
-NAV = [("garage", "Garage", "robot", "user"), ("drive", "Test drive", "joystick", None), ("guide", "Guide", "book", None)]
+NAV = [("garage", "Garage", "robot", "user"), ("drive", "Test drive", "joystick", None), ("code", "Code", "terminal", None),
+       ("course", "Course", "target", None), ("class", "Class", "users", None), ("guide", "Guide", "book", None)]
+TABBAR = ("garage", "drive", "code", "course")  # the phone tab bar holds four and "You"; the rest is in the account menu
 APP_NAME = "Add a Robot"
 _r: dict = {"after": "", "listening": False, "page": None}
 
@@ -64,6 +76,36 @@ def _form(name):
     if name == "build":
         from .Pages.Build import Build
         return Build
+    if name == "code":
+        from .Pages.Code import Code
+        return Code
+    if name == "course":
+        from .Pages.Course import Course
+        return Course
+    if name == "class":
+        from .Pages.ClassPack import ClassPack
+        return ClassPack
+    if name == "lesson":
+        from .Pages.Lesson import Lesson
+        return Lesson
+    if name == "join":
+        from .Pages.Join import Join
+        return Join
+    if name == "team":
+        from .Pages.Team import Team
+        return Team
+    if name == "patrol":
+        from .Pages.Patrol import Patrol
+        return Patrol
+    if name == "reference":
+        from .Pages.Reference import Reference
+        return Reference
+    if name == "faults":
+        from .Pages.Faults import Faults
+        return Faults
+    if name == "swaps":
+        from .Pages.Swaps import Swaps
+        return Swaps
     if name == "profile":
         from .Pages.Profile import Profile
         return Profile
@@ -72,7 +114,7 @@ def _form(name):
 
 
 def nav_links(page):
-    """The menu for the header and the phone tab bar (guests get Test drive and Guide)."""
+    """The menu for the header and the phone tab bar (guests get everything but the garage)."""
     me = state.me()
     return [{"page": p, "label": label, "icon": icon, "on": p == page}
             for p, label, icon, who in NAV if who is None or me]

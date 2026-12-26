@@ -24,22 +24,29 @@
         </div>
       </div>
 
-      <div class="gr-sec"><h2>Test drive</h2></div>
-      <a class="ui-card gr-sim rp-plate" href="#drive">
-        <div class="txt">
-          <h3 class="gr-sim-h">The garage simulator: no hardware needed</h3>
-          <p class="muted">A virtual robot in a virtual garage, driven with the real cockpit: joystick, look pad, headlights, horn, sonar. Five bolts are lost under the furniture. Find them all.</p>
-          <span class="ui-btn primary"><i class="ic ic-joystick"></i>Start the simulator</span>
-        </div>
-        <anvil-component type="Robo_Presence.Components.SimMini" name="mini"></anvil-component>
-      </a>
+      <div class="rpn-two wide rpn-garage">
+        <a class="gr-sim" href="#drive">
+          <anvil-component type="Robo_Presence.Components.SimMini" name="mini"></anvil-component>
+          <div class="txt">
+            <h2 class="gr-sim-h">The garage simulator</h2>
+            <p class="muted">No robot needed. Real cockpit, virtual garage, and five lost bolts to find.</p>
+            <span class="ui-btn"><i class="ic ic-joystick"></i>Start the simulator</span>
+          </div>
+        </a>
+        <ul class="rpn-list">
+          <li><a href="#code"><b>Program a robot</b></a><br>Blocks or Python, in the simulator or on your own.</li>
+          <li><a href="#course"><b>This week's course</b></a><br>One maze, the same for everyone.</li>
+          <li><a href="#reference"><b>The reference build</b></a><br>Parts, wiring, and what was tested.</li>
+          <li><a href="#faults"><b>Fault finder</b></a><br>Three checks for each thing that goes wrong.</li>
+        </ul>
+      </div>
 
-      <div anvil:name="showroom_part">
-        <div class="gr-sec"><h2>Showroom</h2><span class="muted small">Robots built by other makers (demo). Open one to see its parts, or drive it in the simulator. <a href="#builds">All public builds</a></span></div>
+      <details class="rpn-fault" anvil:name="showroom_part"><summary>Showroom: robots to look at and try</summary>
+        <p>Made by other makers. Open one to see its parts, or drive it in the simulator. <a href="#builds">The whole gallery</a></p>
         <div class="gr-grid">
           <anvil-component type="RepeatingPanel" name="showroom_panel" prop:item_template="Robo_Presence.Items.RobotCard" prop:role='["contents"]'></anvil-component>
         </div>
-      </div>
+      </details>
     </div>
   </anvil-block>
 </anvil-form>
