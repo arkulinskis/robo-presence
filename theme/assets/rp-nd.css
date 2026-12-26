@@ -136,6 +136,8 @@ html body .anvil-role-badge.anvil-role-badge-brand, html body .anvil-role-pf-ava
 
 @media print {
   html body .rpn-noprint, html body .rpn-stopbar, html body .ui-header, html body .ui-footer, html body .ui-tabbar { display: none !important; }
+  :root:root, html:root body { color-scheme: light !important; background: #fff !important; min-height: 0 !important; } html:root body::before, html:root body::after { display: none !important; } html:root body .rpn-table td:first-child b { white-space: nowrap; } html body .rpn-out { background: #fff !important; border: 1px solid #999; max-height: none; } html body .rpn-table td:first-child { white-space: nowrap; } html body .rpn-page svg text { fill: #000 !important; }
+  html body .ui, html body #appGoesHere, html body #appGoesHere > div, html body .ui-shell, html body .ui-main { background: #fff !important; min-height: 0 !important; } html body .rpn-table td.n { white-space: normal; } html body .rpn-page h2 { break-after: avoid; }
   html, body, .ui-shell, .ui-main, .rpn-page { background: #fff !important; color: #000 !important; }
   html body .rpn-page, html body .rpn-page * { color: #000 !important; border-color: #999 !important; } html body .rpn-page { padding: 0; } html body .rpn-plan .w { stroke: #000; } html body .rpn-plan .g { stroke: #bbb; } html body .rpn-say, html body .rpn-draw, html body .rpn-code { background: #fff !important; border: 1px solid #999; } html body .rpn-marks select { appearance: none; border: 1px solid #999; background: #fff; } html body .rpn-table tr, html body .rpn-list > li, html body .rpn-team { break-inside: avoid; }
 }
