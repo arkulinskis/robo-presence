@@ -146,10 +146,11 @@
   RobotHost.prototype.start = function () {
     var self = this;
     this.running = true;
-    return this.post('/bot/hello', { manifest: this.core.manifest(), info: { version: 'browser-1.0', model: navigator.userAgent.slice(0, 70), host: location.host, platform: navigator.platform || '', camera: this.o.cameraLabel || '' } })
+    return this.post('/bot/hello', { manifest: this.core.manifest(), info: { version: 'browser-1.1', model: navigator.userAgent.slice(0, 70), host: location.host, platform: navigator.platform || '', camera: this.o.cameraLabel || '' } })
       .then(function (h) {
         if (!h.ok) throw new Error(h.error || 'The server said no.');
         self.rev = h.config_rev; self.ice = h.ice_servers || [];
+        self.core.contact(h);
         self.log(h.name + ' is online. Waiting for pilots.');
         self.loop();
       });
@@ -157,10 +158,11 @@
   RobotHost.prototype.loop = function () {
     var self = this;
     if (!this.running) return;
-    var body = { telemetry: this.core.readings(), sessions: Object.keys(this.sessions), config_rev: this.rev };
+    var body = { telemetry: this.core.readings(), sessions: Object.keys(this.sessions), config_rev: this.rev, moving: this.core.moving() };
     if (!this.sentManifest) body.manifest = this.core.manifest();
     this.post('/bot/poll', body).then(function (r) {
       self.sentManifest = true;
+      self.core.contact(r);
       if (r.ice_servers) self.ice = r.ice_servers;
       if (r.config) { self.rev = r.config_rev; if (self.o.onConfig) self.o.onConfig(r.config); self.sentManifest = false; }
       (r.offers || []).forEach(function (o) { self.answer(o); });

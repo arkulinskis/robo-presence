@@ -23,6 +23,8 @@
     this.peers = [];
     this.driver = null;
     this.lastDrive = 0;
+    this.latched = false;  // STOP was pressed while driving: let go of the joystick once (as in robot.py 1.1)
+    this.held = false; this.leash = 0; this.lastContact = performance.now() / 1000; this.lastInput = 0; this.pushed = 0;
     this.seq = {};
     this.listeners = [];
     this.build(specs || []);
@@ -31,9 +33,20 @@
       var now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
       self.tick(dt, now / 1000);
       if (self.peers.length && self.dirty && now - lastState > 100) { lastState = now; self.dirty = false; self.broadcastState(); }
-      if (self.peers.length && now - lastTel > 1000) { lastTel = now; self.broadcast({ t: 'tel', sensors: self.readings(), values: self.values() }); }
+      if (self.peers.length && now - lastTel > (self.moving() ? 250 : 1000)) { lastTel = now; self.broadcast({ t: 'tel', sensors: self.readings(), values: self.values() }); }
     }, 20);
   }
+  RobotCore.prototype.moving = function () { var d = this.ofType('drive'); return !!d && (d.l !== 0 || d.r !== 0); };
+  RobotCore.prototype.offLeash = function () { return this.leash > 0 && performance.now() / 1000 - this.lastContact > this.leash; };
+  /* The website's stop (the owner on another page, a teacher): wheels off, and no driving until it is released. */
+  RobotCore.prototype.hold = function (on) {
+    if (on && !this.held) { this.held = true; this.allSafe(); this.note('stop', 'Stopped from the website. It drives again once the stop is released there.'); }
+    else if (!on && this.held) { this.held = false; this.latched = performance.now() / 1000 - this.pushed < 0.5; this.note('info', 'The stop was released: you can drive again.'); }
+  };
+  RobotCore.prototype.contact = function (reply) {
+    this.lastContact = performance.now() / 1000;
+    if (reply) { this.leash = Math.max(0, num(reply.leash_s, 0)); this.hold(!!reply.hold); }
+  };
   RobotCore.prototype.build = function (specs) {
     this.parts = specs.map(function (s) {
       var p = { spec: s, id: s.id, type: s.type, error: s.error || null };
@@ -96,7 +109,7 @@
   };
   RobotCore.prototype.giveSeat = function (peer) {
     if (this.driver !== peer) this.allSafe();
-    this.driver = peer; this.seq = {};
+    this.driver = peer; this.seq = {}; this.latched = false;
     this.broadcastState();
     this.broadcast({ t: 'log', level: 'info', text: peer.pilot === 'You' ? 'You are driving.' : peer.pilot + ' is driving.' });
   };
@@ -114,7 +127,8 @@
     var t = msg.t, self = this;
     if (t === 'ping') { peer.send({ t: 'pong', n: msg.n, ts: msg.ts, robot_ms: Date.now() }); return; }
     if (t === 'hello') { peer.send(Object.assign(this.manifest(), { t: 'manifest' })); peer.send({ t: 'state', values: this.values(), seat: this.seat(), you: peer.id }); return; }
-    if (t === 'stop') { this.allSafe(); this.note('stop', 'Emergency stop pressed by ' + peer.pilot + '.'); return; }
+    if (peer === this.driver) this.lastInput = performance.now() / 1000;
+    if (t === 'stop') { var dr = this.ofType('drive'); if (dr && (dr.target[0] || dr.target[1])) this.latched = true; this.allSafe(); this.note('stop', 'Emergency stop pressed by ' + peer.pilot + '.'); return; }
     if (peer.role === 'viewer') return;
     if (t === 'seat') {
       if (!this.driver || peer.role === 'owner' || this.driver.role !== 'owner') this.giveSeat(peer);
@@ -126,7 +140,11 @@
     if (typeof msg.s === 'number') { if (msg.s <= (this.seq[key] == null ? -1 : this.seq[key])) return; this.seq[key] = msg.s; }
     if (t === 'drive') {
       var d = this.ofType('drive');
-      if (d) { d.target = [clamp(num(msg.x, 0), -1, 1), clamp(num(msg.y, 0), -1, 1)]; this.lastDrive = performance.now() / 1000; this.wdStopped = false; }
+      if (d) {
+        var still = !num(msg.x, 0) && !num(msg.y, 0);
+        if (still) this.latched = false; else this.pushed = performance.now() / 1000;
+        if (!still && (this.latched || this.held || this.offLeash())) return;
+        d.target = [clamp(num(msg.x, 0), -1, 1), clamp(num(msg.y, 0), -1, 1)]; this.lastDrive = performance.now() / 1000; this.wdStopped = false; }
       return;
     }
     if (t === 'home') { this.parts.forEach(function (p) { if (p.homeV != null) p.target = p.homeV; }); this.dirty = true; return; }
@@ -157,6 +175,13 @@
       d.target = [0, 0];
       if (!this.wdStopped) { this.wdStopped = true; this.note('stop', 'Wheels stopped: no signal from the pilot for ' + this.watchdog.toFixed(1) + ' s.'); }
     }
+    if (d && (d.target[0] || d.target[1]) && this.offLeash()) {
+      d.target = [0, 0]; this.latched = true;
+      this.note('stop', 'Wheels stopped: no contact with the website for ' + this.leash + ' s, so its stop button couldn\'t reach this robot.');
+    }
+    if (this.driver && nowS - this.lastInput > 2.5) this.parts.forEach(function (p) {
+      if (p.type === 'button' && p.value && !p.error) { p.value = false; if (hw.switch) hw.switch(p.id, false, p.spec); self.dirty = true; }
+    });
     this.parts.forEach(function (p) {
       if (p.error) return;
       if (p.homeV != null) {
