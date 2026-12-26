@@ -50,3 +50,11 @@ cockpit shows the Talk button. Viewers' audio is never played.
 The wheels stop when no drive command arrives for 500 ms (configurable), when the driver disconnects, and on STOP.
 The Arduino sketch stops them again after 700 ms without a command. Give motors and servos their own power, join the
 grounds, and lift the robot before `robopresence test --wheels`.
+
+## Stopping (1.1)
+
+The wheels stop without any server: 0.5 s after the last command (robot code on the Pi), 0.7 s (Arduino sketch), and about
+1 s after the program itself hangs (a second watcher thread). `robopresence halt` puts every pin on "off"; the service also runs it
+after a crash. The website can hold a robot (`hold` in the poll answer): it drops its pilots and refuses to drive until the owner
+releases it. A robot in a class also stops after 12 s without the website. Measured with a simulated drop
+(`tools/testing/test_robot.py`, `sketch_host.py`), not on a real robot. None of it replaces a power switch on the motor battery.

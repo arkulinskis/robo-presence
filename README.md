@@ -87,7 +87,7 @@ never sees the video or the controls. STUN (Google's by default) finds a direct 
 - **Patrol** (`#patrol/<id>`): short moves with snapshots that stay in the tab; owner only, started by hand.
 - **Classes** (`#class`, `#lesson/<n>`, `#join/<code>`, `#team`): teams without accounts, a fleet page, Stop all, lessons and a
   marking sheet. **Class Pack** ($59 once, `server_code/lifetime_config.py`): twelve teams, five classes, lessons 2 to 4, marks.
-  Payments stay off until the App Secret is set; then nothing is locked.
+  Payments stay off, and nothing is locked, until the App Secret is set.
 - **Robot gallery** (`#builds`): photos (approved by an admin), cost, what the maker would change, report button.
 - Tests: `tools/testing/test_*.py`, `tools/ui/stop_e2e.mjs` (stop and class in real browser tabs), `tools/ui/talk_e2e.mjs`.
 
